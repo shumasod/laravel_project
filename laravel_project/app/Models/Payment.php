@@ -10,13 +10,22 @@ class Payment extends Model
 {
     use HasFactory;
 
+    // 初回作成時にユーザー入力から受け取る項目のみ
     protected $fillable = [
         'reservation_id',
         'amount',
         'payment_method',
         'payment_gateway',
+        'notes',
+    ];
+
+    // 決済状態・返金・取引IDはサービス層でのみ設定する
+    protected $guarded = [
+        'status',
+        'transaction_id',
         'payment_details',
         'refund_reason',
+        'failure_reason',
         'notes',
     ];
 
