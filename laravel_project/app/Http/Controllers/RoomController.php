@@ -12,6 +12,7 @@ class RoomController extends Controller
     public function index()
     {
         Gate::authorize('admin');
+
         $rooms = Room::with('accommodation')->paginate(10);
         return view('rooms.index', compact('rooms'));
     }
@@ -19,6 +20,7 @@ class RoomController extends Controller
     public function create()
     {
         Gate::authorize('admin');
+
         $accommodations = Accommodation::all();
         return view('rooms.create', compact('accommodations'));
     }
@@ -26,6 +28,7 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         Gate::authorize('admin');
+
         $validated = $request->validate([
             'accommodation_id' => 'required|exists:accommodations,id',
             'room_number' => 'required|string|max:255',
@@ -45,6 +48,7 @@ class RoomController extends Controller
     public function show(Room $room)
     {
         Gate::authorize('admin');
+
         $room->load('accommodation', 'reservations');
         return view('rooms.show', compact('room'));
     }
@@ -52,6 +56,7 @@ class RoomController extends Controller
     public function edit(Room $room)
     {
         Gate::authorize('admin');
+
         $accommodations = Accommodation::all();
         return view('rooms.edit', compact('room', 'accommodations'));
     }
@@ -59,6 +64,7 @@ class RoomController extends Controller
     public function update(Request $request, Room $room)
     {
         Gate::authorize('admin');
+
         $validated = $request->validate([
             'accommodation_id' => 'required|exists:accommodations,id',
             'room_number' => 'required|string|max:255',
@@ -78,6 +84,7 @@ class RoomController extends Controller
     public function destroy(Room $room)
     {
         Gate::authorize('admin');
+
         $room->delete();
 
         return redirect()->route('rooms.index')

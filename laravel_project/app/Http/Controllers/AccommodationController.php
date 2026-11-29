@@ -11,6 +11,7 @@ class AccommodationController extends Controller
     public function index()
     {
         Gate::authorize('admin');
+
         $accommodations = Accommodation::with('rooms')->paginate(10);
         return view('accommodations.index', compact('accommodations'));
     }
@@ -18,6 +19,7 @@ class AccommodationController extends Controller
     public function create()
     {
         Gate::authorize('admin');
+
         return view('accommodations.create');
     }
 
@@ -53,6 +55,7 @@ class AccommodationController extends Controller
     public function store(Request $request)
     {
         Gate::authorize('admin');
+
         $validated = $request->validate($this->validationRules());
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
@@ -76,6 +79,7 @@ class AccommodationController extends Controller
     public function show(Accommodation $accommodation)
     {
         Gate::authorize('admin');
+
         $accommodation->load('rooms');
         return view('accommodations.show', compact('accommodation'));
     }
@@ -83,12 +87,14 @@ class AccommodationController extends Controller
     public function edit(Accommodation $accommodation)
     {
         Gate::authorize('admin');
+
         return view('accommodations.edit', compact('accommodation'));
     }
 
     public function update(Request $request, Accommodation $accommodation)
     {
         Gate::authorize('admin');
+
         $validated = $request->validate($this->validationRules());
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
@@ -112,6 +118,7 @@ class AccommodationController extends Controller
     public function destroy(Accommodation $accommodation)
     {
         Gate::authorize('admin');
+
         $accommodation->delete();
 
         return redirect()->route('accommodations.index')
