@@ -24,11 +24,9 @@ class Payment extends Model
         'status',
         'transaction_id',
         'payment_details',
-        'paid_at',
-        'refunded_at',
-        'refund_amount',
         'refund_reason',
         'failure_reason',
+        'notes',
     ];
 
     protected $casts = [
