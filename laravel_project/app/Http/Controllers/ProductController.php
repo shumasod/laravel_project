@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class ProductController extends Controller
@@ -11,6 +12,13 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         Gate::authorize('admin');
+
+        $request->validate([
+            'search'     => 'nullable|string|max:100',
+            'sort'       => 'nullable|in:stock_asc,stock_desc,name',
+            'alert_only' => 'nullable|boolean',
+        ]);
+
         $query = Product::query();
 
         if ($request->filled('search')) {
@@ -45,11 +53,15 @@ class ProductController extends Controller
 
     public function create()
     {
+        Gate::authorize('admin');
+
         return view('products.create');
     }
 
     public function store(Request $request)
     {
+        Gate::authorize('admin');
+
         $validated = $request->validate([
             'sku'            => ['required', 'string', 'max:100', 'unique:products'],
             'name'           => ['required', 'string', 'max:255'],
@@ -70,6 +82,8 @@ class ProductController extends Controller
 
     public function show(Product $product)
     {
+        Gate::authorize('admin');
+
         $transactions = $product->stockTransactions()->latest()->paginate(50);
         Gate::authorize('admin');
         $transactions = $product->stockTransactions()
@@ -81,11 +95,15 @@ class ProductController extends Controller
 
     public function edit(Product $product)
     {
+        Gate::authorize('admin');
+
         return view('products.edit', compact('product'));
     }
 
     public function update(Request $request, Product $product)
     {
+        Gate::authorize('admin');
+
         $validated = $request->validate([
             'sku'           => ['required', 'string', 'max:100', 'unique:products,sku,' . $product->id],
             'name'          => ['required', 'string', 'max:255'],
@@ -100,12 +118,16 @@ class ProductController extends Controller
 
     public function destroy(Product $product)
     {
+        Gate::authorize('admin');
+
         $product->delete();
         return redirect()->route('products.index')->with('success', '商品を削除しました');
     }
 
     public function qrcode(Product $product, Request $request)
     {
+        Gate::authorize('admin');
+
         $fgHex = ltrim($request->input('color', '000000'), '#');
         if (!preg_match('/^[0-9a-fA-F]{6}$/', $fgHex)) {
             $fgHex = '000000';
@@ -127,6 +149,8 @@ class ProductController extends Controller
 
     public function qrcodeDownload(Product $product)
     {
+        Gate::authorize('admin');
+
         $png = QrCode::format('png')->size(300)->errorCorrection('M')->generate(route('products.show', $product));
         Gate::authorize('admin');
         $url = route('products.show', $product);
