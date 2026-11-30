@@ -134,6 +134,20 @@ class EventController extends Controller
     {
         $request->validate([
             'event_id' => 'required|string|max:100',
+        $validated = $request->validate([
+            'event_id'              => 'required|string|max:100',
+            'event_data'            => 'required|array',
+            'event_data.id'         => 'nullable|string|max:100',
+            'event_data.title'      => 'nullable|string|max:300',
+            'event_data.start_date' => 'nullable|date',
+            'event_data.end_date'   => 'nullable|date',
+            'event_data.venue'      => 'nullable|string|max:300',
+            'event_data.address'    => 'nullable|string|max:500',
+            'event_data.category'   => 'nullable|string|max:100',
+            'event_data.price'      => 'nullable|string|max:200',
+            'event_data.source'     => 'nullable|string|max:100',
+            'event_data.url'        => 'nullable|url|max:500',
+            'event_data.image_url'  => 'nullable|url|max:500',
         ]);
 
         $eventId = $request->input('event_id');
@@ -148,6 +162,11 @@ class EventController extends Controller
         $favorites = Cache::get("event_favorites_{$userId}", []);
 
         $favorites[$eventId] = $event;
+        if (count($favorites) >= 100) {
+            return response()->json(['success' => false, 'message' => 'お気に入りの上限(100件)に達しています'], 422);
+        }
+
+        $favorites[$validated['event_id']] = $validated['event_data'];
 
         Cache::put("event_favorites_{$userId}", $favorites, 86400 * 30);
 
@@ -186,8 +205,14 @@ class EventController extends Controller
      */
     public function calendar(Request $request)
     {
-        $region = $request->get('region', '東京');
-        $month = $request->get('month', date('Y-m'));
+        $validated = $request->validate([
+            'region' => 'nullable|string|max:100',
+            'month'  => 'nullable|date_format:Y-m',
+        ]);
+
+        $region = $validated['region'] ?? '東京';
+        $month = $validated['month'] ?? date('Y-m');
+        $month  = $validated['month'] ?? date('Y-m');
 
         $startDate = $month . '-01';
         $endDate = date('Y-m-t', strtotime($startDate));

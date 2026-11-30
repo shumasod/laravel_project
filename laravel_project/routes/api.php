@@ -3,6 +3,17 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Models\Customer;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Support\Facades\RateLimiter;
+
+// APIレート制限の設定
+RateLimiter::for('api', function (Request $request) {
+    return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+});
+
+RateLimiter::for('api-write', function (Request $request) {
+    return Limit::perMinute(20)->by($request->user()?->id ?: $request->ip());
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -19,8 +30,8 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-// 顧客API (認証必須)
-Route::middleware('auth:sanctum')->prefix('customers')->group(function () {
+// 顧客API (管理者のみ・レート制限付き)
+Route::middleware(['auth:sanctum', 'can:admin', 'throttle:30,1'])->prefix('customers')->group(function () {
     // 顧客一覧取得
     Route::get('/', function (Request $request) {
         $validated = $request->validate([
