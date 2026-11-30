@@ -19,5 +19,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('admin', function ($user) {
             return (bool) ($user->is_admin ?? false);
         });
+        Gate::define('admin', fn ($user) => (bool) $user->is_admin);
     }
 }
