@@ -132,6 +132,8 @@ class EventController extends Controller
      */
     public function addFavorite(Request $request)
     {
+        $request->validate([
+            'event_id' => 'required|string|max:100',
         $validated = $request->validate([
             'event_id'              => 'required|string|max:100',
             'event_data'            => 'required|array',
@@ -148,16 +150,25 @@ class EventController extends Controller
             'event_data.image_url'  => 'nullable|url|max:500',
         ]);
 
+        $eventId = $request->input('event_id');
+
+        // サーバー側でイベントデータを取得し、クライアント供給データは使用しない
+        $event = $this->eventService->findById($eventId);
+        if (!$event) {
+            return response()->json(['success' => false, 'message' => 'イベントが見つかりません'], 404);
+        }
+
         $userId = auth()->id() ?? session()->getId();
         $favorites = Cache::get("event_favorites_{$userId}", []);
 
+        $favorites[$eventId] = $event;
         if (count($favorites) >= 100) {
             return response()->json(['success' => false, 'message' => 'お気に入りの上限(100件)に達しています'], 422);
         }
 
         $favorites[$validated['event_id']] = $validated['event_data'];
 
-        Cache::put("event_favorites_{$userId}", $favorites, 86400 * 30); // 30日間保存
+        Cache::put("event_favorites_{$userId}", $favorites, 86400 * 30);
 
         return response()->json(['success' => true, 'message' => 'お気に入りに追加しました']);
     }
