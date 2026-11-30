@@ -330,6 +330,8 @@ document.getElementById('validateAccuracy')?.addEventListener('click', function(
 
             const table = document.createElement('table');
             table.className = 'table table-sm';
+            table.innerHTML = '<thead><tr><th>政党</th><th>予測</th><th>実績</th><th>誤差</th><th>範囲内</th></tr></thead>';
+            const tbody = document.createElement('tbody');
             const thead = document.createElement('thead');
             const headerRow = document.createElement('tr');
             ['政党', '予測', '実績', '誤差', '範囲内'].forEach(text => {
@@ -348,6 +350,12 @@ document.getElementById('validateAccuracy')?.addEventListener('click', function(
                     td.textContent = val;
                     tr.appendChild(td);
                 });
+                const tdBadge = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = result.within_range ? 'badge bg-success' : 'badge bg-danger';
+                badge.textContent = result.within_range ? 'Yes' : 'No';
+                tdBadge.appendChild(badge);
+                tr.appendChild(tdBadge);
                 const tdRange = document.createElement('td');
                 const badge = document.createElement('span');
                 badge.className = result.within_range ? 'badge bg-success' : 'badge bg-danger';
@@ -359,6 +367,10 @@ document.getElementById('validateAccuracy')?.addEventListener('click', function(
             table.appendChild(tbody);
             container.appendChild(table);
 
+            const p = document.createElement('p');
+            p.className = 'text-muted';
+            p.textContent = `平均誤差: ${Number(data.data.average_error)}議席`;
+            container.appendChild(p);
             const note = document.createElement('p');
             note.className = 'text-muted';
             note.textContent = `平均誤差: ${data.data.average_error}議席`;
@@ -375,6 +387,10 @@ document.getElementById('addResultModal')?.addEventListener('show.bs.modal', fun
     .then(response => response.json())
     .then(data => {
         const select = this.querySelector('select[name="district_id"]');
+        select.innerHTML = '';
+        const defaultOpt = new Option('選択してください', '');
+        select.appendChild(defaultOpt);
+        data.data.forEach(district => {
         select.textContent = '';
         const defaultOpt = document.createElement('option');
         defaultOpt.value = '';
@@ -394,6 +410,9 @@ document.getElementById('addResultModal')?.addEventListener('show.bs.modal', fun
     .then(response => response.json())
     .then(data => {
         const select = this.querySelector('select[name="party_id"]');
+        select.innerHTML = '';
+        select.appendChild(new Option('選択してください', ''));
+        data.data.forEach(party => {
         select.textContent = '';
         const defaultOpt = document.createElement('option');
         defaultOpt.value = '';
