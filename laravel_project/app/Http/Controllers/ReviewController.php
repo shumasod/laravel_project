@@ -233,6 +233,10 @@ class ReviewController extends Controller
      */
     public function addAdminResponse(Review $review, Request $request)
     {
+        // 施設管理者のみ返信可能。'admin' Gateはis_adminフラグまたは将来のRBACと連動。
+        if (Gate::denies('admin')) {
+            abort(403, '施設管理者のみ返信できます。');
+        }
         Gate::authorize('admin');
 
         $validated = $request->validate([
