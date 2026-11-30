@@ -32,10 +32,21 @@ class ReservationController extends Controller
     {
         Gate::authorize('admin');
         $validated = $request->validate([
-            'customer_id' => 'required|exists:customers,id',
-            'room_id' => 'required|exists:rooms,id',
-            'check_in_date' => 'required|date|after_or_equal:today',
+            'customer_id'    => 'required|exists:customers,id',
+            'room_id'        => 'required|exists:rooms,id',
+            'check_in_date'  => 'required|date|after_or_equal:today',
             'check_out_date' => 'required|date|after:check_in_date',
+            // モデルの定数に合わせた値のみ許可 (total_amountはサービスが算出)
+            'status'         => 'required|in:provisional,confirmed,cancelled',
+            'notes'          => 'nullable|string|max:2000',
+        ]);
+
+        $room = \App\Models\Room::findOrFail($validated['room_id']);
+        $nights = \Carbon\Carbon::parse($validated['check_in_date'])
+            ->diffInDays(\Carbon\Carbon::parse($validated['check_out_date']));
+        $validated['total_amount'] = $room->price_per_night * $nights;
+
+        Reservation::create($validated);
             'total_amount' => 'required|numeric|min:0',
             'notes' => 'nullable|string|max:2000',
         ]);
@@ -70,10 +81,21 @@ class ReservationController extends Controller
         Gate::authorize('admin');
 
         $validated = $request->validate([
-            'customer_id' => 'required|exists:customers,id',
-            'room_id' => 'required|exists:rooms,id',
-            'check_in_date' => 'required|date',
+            'customer_id'    => 'required|exists:customers,id',
+            'room_id'        => 'required|exists:rooms,id',
+            'check_in_date'  => 'required|date',
             'check_out_date' => 'required|date|after:check_in_date',
+            // モデル定数に合わせた正しいステータス値 (total_amountは再計算)
+            'status'         => 'required|in:provisional,confirmed,checked_in,checked_out,cancelled,no_show',
+            'notes'          => 'nullable|string|max:2000',
+        ]);
+
+        $room = \App\Models\Room::findOrFail($validated['room_id']);
+        $nights = \Carbon\Carbon::parse($validated['check_in_date'])
+            ->diffInDays(\Carbon\Carbon::parse($validated['check_out_date']));
+        $validated['total_amount'] = $room->price_per_night * $nights;
+
+        $reservation->update($validated);
             'status' => 'nullable|in:provisional,confirmed,checked_in,checked_out,cancelled,no_show',
             'total_amount' => 'required|numeric|min:0',
             'notes' => 'nullable|string|max:2000',
