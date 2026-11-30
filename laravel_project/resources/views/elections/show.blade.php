@@ -308,6 +308,15 @@ document.querySelectorAll('#runPrediction, #runPredictionEmpty').forEach(btn => 
     });
 });
 
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
 // 精度検証
 document.getElementById('validateAccuracy')?.addEventListener('click', function() {
     this.disabled = true;
@@ -323,7 +332,17 @@ document.getElementById('validateAccuracy')?.addEventListener('click', function(
             table.className = 'table table-sm';
             table.innerHTML = '<thead><tr><th>政党</th><th>予測</th><th>実績</th><th>誤差</th><th>範囲内</th></tr></thead>';
             const tbody = document.createElement('tbody');
+            const thead = document.createElement('thead');
+            const headerRow = document.createElement('tr');
+            ['政党', '予測', '実績', '誤差', '範囲内'].forEach(text => {
+                const th = document.createElement('th');
+                th.textContent = text;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+            table.appendChild(thead);
 
+            const tbody = document.createElement('tbody');
             for (const [party, result] of Object.entries(data.data.validation)) {
                 const tr = document.createElement('tr');
                 [party, result.predicted, result.actual, result.error].forEach(val => {
@@ -337,6 +356,12 @@ document.getElementById('validateAccuracy')?.addEventListener('click', function(
                 badge.textContent = result.within_range ? 'Yes' : 'No';
                 tdBadge.appendChild(badge);
                 tr.appendChild(tdBadge);
+                const tdRange = document.createElement('td');
+                const badge = document.createElement('span');
+                badge.className = result.within_range ? 'badge bg-success' : 'badge bg-danger';
+                badge.textContent = result.within_range ? 'Yes' : 'No';
+                tdRange.appendChild(badge);
+                tr.appendChild(tdRange);
                 tbody.appendChild(tr);
             }
             table.appendChild(tbody);
@@ -346,6 +371,10 @@ document.getElementById('validateAccuracy')?.addEventListener('click', function(
             p.className = 'text-muted';
             p.textContent = `平均誤差: ${Number(data.data.average_error)}議席`;
             container.appendChild(p);
+            const note = document.createElement('p');
+            note.className = 'text-muted';
+            note.textContent = `平均誤差: ${data.data.average_error}議席`;
+            container.appendChild(note);
         }
         this.disabled = false;
     });
@@ -362,6 +391,16 @@ document.getElementById('addResultModal')?.addEventListener('show.bs.modal', fun
         const defaultOpt = new Option('選択してください', '');
         select.appendChild(defaultOpt);
         data.data.forEach(district => {
+        select.textContent = '';
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '選択してください';
+        select.appendChild(defaultOpt);
+        data.data.forEach(district => {
+            const opt = document.createElement('option');
+            opt.value = district.id;
+            opt.textContent = district.name;
+            select.appendChild(opt);
             select.appendChild(new Option(district.name, district.id));
         });
     });
@@ -374,6 +413,16 @@ document.getElementById('addResultModal')?.addEventListener('show.bs.modal', fun
         select.innerHTML = '';
         select.appendChild(new Option('選択してください', ''));
         data.data.forEach(party => {
+        select.textContent = '';
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = '選択してください';
+        select.appendChild(defaultOpt);
+        data.data.forEach(party => {
+            const opt = document.createElement('option');
+            opt.value = party.id;
+            opt.textContent = party.name;
+            select.appendChild(opt);
             select.appendChild(new Option(party.name, party.id));
         });
     });
