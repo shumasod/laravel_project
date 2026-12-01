@@ -1,10 +1,12 @@
 # Core Dependencies
 python-dotenv==1.2.4
 pydantic==2.14.4
-pydantic-settings==2.16.2
+pydantic-settings==2.16.3
 pydantic==2.14.4
 pydantic-settings==2.16.2
 pydantic==2.14.4
+pydantic-settings==2.16.3
+pydantic==2.14.3
 pydantic-settings==2.16.3
 pydantic==2.14.4
 pydantic-settings==2.16.3
@@ -34,7 +36,7 @@ seaborn==0.13.2
 openpyxl==3.1.5
 
 # API & HTTP
-httpx==0.28.1
+httpx==0.29.0
 fastapi==0.165.0
 uvicorn==0.54.0
 
@@ -42,7 +44,7 @@ uvicorn==0.54.0
 # SECURITY FIX: Updated to 10.3.0 to fix CVE-2024-28219 (High severity)
 Pillow==13.0.0
 # SECURITY FIX: Updated to 6.4.2 to fix infinite loop, malformed startxref, and missing /Root object vulnerabilities
-pypdf==7.1.1
+pypdf==7.2.0
 python-docx==1.2.0
 xlsxwriter==3.3.3
 
@@ -53,14 +55,14 @@ apscheduler==3.11.3
 # Logging & Monitoring
 loguru==0.8.0
 # SECURITY FIX: Updated to 1.45.1 to fix CVE-2024-40647
-sentry-sdk==2.75.0
+sentry-sdk==3.0.1
 
 # Testing
 pytest==9.2.0
 # COMPATIBILITY FIX: Updated to support pytest 8.0.0
 pytest-asyncio==1.5.0
 pytest-cov==7.1.0
-faker==40.54.0
+faker==40.63.0
 
 # Utilities
 click==8.5.1
