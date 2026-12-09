@@ -238,7 +238,6 @@ class ElectionController extends Controller
             'election_id' => 'nullable|integer|exists:elections,id',
             'source'      => 'nullable|string|max:100',
             'start_date'  => 'nullable|date|after_or_equal:1900-01-01',
-            'start_date'  => 'nullable|date',
             'end_date'    => 'nullable|date|after_or_equal:start_date',
         ]);
 
