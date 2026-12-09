@@ -94,10 +94,9 @@ class TravelController extends Controller
      */
     public function show(Request $request, int $id)
     {
-        $customerId = auth()->id();
         $sessionId = session()->getId();
 
-        $accommodation = $this->searchService->getAccommodationDetail($id, $customerId, $sessionId);
+        $accommodation = $this->searchService->getAccommodationDetail($id, null, $sessionId);
 
         if (!$accommodation) {
             abort(404);
@@ -119,12 +118,15 @@ class TravelController extends Controller
             ->limit(5)
             ->get();
 
-        // お気に入りチェック
+        // お気に入りチェック: Customer.id を使用 (User.id とは別テーブルで異なる値)
         $isFavorite = false;
-        if ($customerId) {
-            $isFavorite = Favorite::where('customer_id', $customerId)
-                ->where('accommodation_id', $id)
-                ->exists();
+        if (auth()->check()) {
+            $customer = Customer::where('email', auth()->user()->email)->first();
+            if ($customer) {
+                $isFavorite = Favorite::where('customer_id', $customer->id)
+                    ->where('accommodation_id', $id)
+                    ->exists();
+            }
         }
 
         if ($request->wantsJson()) {
