@@ -89,7 +89,6 @@ class ElectionController extends Controller
     public function index(Request $request): JsonResponse
     {
         $request->validate([
-            'type'      => 'nullable|in:house_of_representatives,house_of_councillors',
             'type'      => 'nullable|string|in:house_of_representatives,house_of_councillors',
             'from_year' => 'nullable|integer|min:1900|max:2100',
             'to_year'   => 'nullable|integer|min:1900|max:2100|gte:from_year',
