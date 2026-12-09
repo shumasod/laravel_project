@@ -83,49 +83,15 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
     Route::get('/travel/areas', [TravelController::class, 'areas'])->name('travel.areas');
 });
-// 公開エンドポイント (rate limited)
-Route::middleware('throttle:60,1')->group(function () {
-    Route::get('/travel', [TravelController::class, 'index'])->name('travel.index');
-    Route::get('/travel/search', [TravelController::class, 'search'])->name('travel.search');
-    Route::get('/travel/suggest', [TravelController::class, 'suggest'])->name('travel.suggest');
-    Route::get('/travel/areas', [TravelController::class, 'areas'])->name('travel.areas');
-});
-// トップ・検索 (rate limited)
-Route::get('/travel', [TravelController::class, 'index'])->middleware('throttle:60,1')->name('travel.index');
-Route::get('/travel/search', [TravelController::class, 'search'])->middleware('throttle:30,1')->name('travel.search');
-Route::get('/travel/suggest', [TravelController::class, 'suggest'])->middleware('throttle:60,1')->name('travel.suggest');
 
-// 施設詳細
-Route::get('/travel/accommodations/{id}', [TravelController::class, 'show'])->name('travel.show');
-Route::get('/travel/accommodations/{id}/plans', [TravelController::class, 'searchPlans'])->name('travel.plans');
-Route::get('/travel/accommodations/{id}/reviews', [TravelController::class, 'reviews'])->name('travel.reviews');
-
-// 予約フロー・お気に入り (認証必須 + rate limited)
-Route::middleware(['auth', 'throttle:20,1'])->group(function () {
-    Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
-    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm');
-    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->middleware('throttle:5,1')->name('travel.booking.complete');
 // 予約フロー (認証必須 + レート制限)
 Route::middleware(['auth', 'throttle:20,1'])->group(function () {
-Route::middleware('auth')->group(function () {
-    Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
-    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm')->middleware('throttle:10,1');
-    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->name('travel.booking.complete')->middleware('throttle:5,1');
+    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm');
+    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->middleware('throttle:5,1')->name('travel.booking.complete');
 });
 
 // お気に入り (認証必須 + レート制限)
 Route::middleware(['auth', 'throttle:30,1'])->group(function () {
-    Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add');
-    Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove');
-Route::middleware('auth')->group(function () {
-    Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add')->middleware('throttle:30,1');
-    Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove')->middleware('throttle:30,1');
-});
-
-// 予約フロー・お気に入り (認証必須 + 書き込みレート制限: 20回/分)
-Route::middleware(['auth', 'throttle:api-write'])->group(function () {
-    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm');
-    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->name('travel.booking.complete');
     Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add');
     Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove');
 });
@@ -169,7 +135,6 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
 
 // API (rate limited)
 Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middleware('throttle:30,1')->name('events.api.search');
-Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middleware('throttle:60,1')->name('events.api.search');
 
 // ===== 選挙分析システム =====
 
@@ -185,7 +150,6 @@ Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-da
 Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
 Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
 Route::get('/election-districts', [ElectionController::class, 'districts'])->name('districts.index');
-Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
 
 // 管理者のみ書き込み可能なルート (throttle + auth + admin)
 Route::middleware(['auth', 'can:admin'])->group(function () {
@@ -197,15 +161,6 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv')->middleware('throttle:5,1');
 });
 
-// 書き込み操作 (認証必須 + 書き込みレート制限: 20回/分)
-Route::middleware(['auth', 'throttle:api-write'])->group(function () {
-    Route::post('/elections', [ElectionController::class, 'store'])->name('elections.store');
-    Route::post('/elections/{election}/predict', [ElectionController::class, 'predict'])->name('elections.predict');
-    Route::post('/elections/{election}/results', [ElectionController::class, 'storeResult'])->name('elections.results.store');
-    Route::post('/poll-data', [ElectionController::class, 'storePollData'])->name('poll-data.store');
-    Route::post('/parties', [ElectionController::class, 'storeParty'])->name('parties.store');
-    Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv');
-});
 
 // ===== テスト用ルート (local環境のみ) =====
 if (!app()->environment('local', 'testing')) {
