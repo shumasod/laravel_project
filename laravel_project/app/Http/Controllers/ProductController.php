@@ -71,11 +71,6 @@ class ProductController extends Controller
         ]);
 
         Product::create($validated);
-        $initialStock = $validated['stock_quantity'];
-        unset($validated['stock_quantity']);
-        $product = Product::create($validated);
-        $product->stock_quantity = $initialStock;
-        $product->save();
 
         return redirect()->route('products.index')->with('success', '商品を登録しました');
     }
