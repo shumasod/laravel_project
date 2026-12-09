@@ -26,13 +26,7 @@ class Review extends Model
         'photos',
     ];
 
-    protected $guarded = [
-        'is_verified',
-        'is_published',
-        'admin_response',
-        'admin_responded_at',
-        'helpful_count',
-    ];
+    // $fillableが設定されているため$guardedは不要（Laravelは$fillableを優先する）
 
     protected $casts = [
         'overall_rating' => 'integer',
