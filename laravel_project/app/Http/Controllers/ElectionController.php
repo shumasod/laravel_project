@@ -213,14 +213,14 @@ class ElectionController extends Controller
      */
     public function compare(Request $request): JsonResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'election1_id' => 'required|exists:elections,id',
             'election2_id' => 'required|exists:elections,id',
         ]);
 
         $comparison = $this->analysisService->compareElections(
-            $request->election1_id,
-            $request->election2_id
+            $validated['election1_id'],
+            $validated['election2_id']
         );
 
         return response()->json([
