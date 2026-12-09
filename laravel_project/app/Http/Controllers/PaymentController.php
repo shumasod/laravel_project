@@ -71,8 +71,6 @@ class PaymentController extends Controller
             if ($request->boolean('process_now')) {
                 $gatewayData = $request->only(['stripe_token', 'payment_method_id', 'card_token']);
                 $this->paymentService->processPayment($payment, $gatewayData);
-            if ($request->boolean('process_now')) {
-                $this->paymentService->processPayment($payment);
             }
 
             return redirect()->route('payments.show', $payment)
