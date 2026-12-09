@@ -41,28 +41,7 @@ class Reservation extends Model
         'updated_by_user_id',
     ];
 
-    // ステータス・金額・時刻系はサービス層・ステートマシンでのみ設定する
-    protected $guarded = [
-        'status',
-        'payment_status',
-        'actual_check_in_time',
-        'actual_check_out_time',
-        'total_amount',
-        'applied_discounts',
-        'price_breakdown',
-        'cancellation_reason',
-        'notes',
-    ];
-
-    protected $guarded = [
-        'status',
-        'payment_status',
-        'actual_check_in_time',
-        'actual_check_out_time',
-        'cancelled_at',
-        'created_by_user_id',
-        'updated_by_user_id',
-    ];
+    // $fillableが設定されているため$guardedは不要（Laravelは$fillableを優先する）
 
     protected $casts = [
         'check_in_date' => 'date',
