@@ -234,18 +234,17 @@ class ElectionController extends Controller
      */
     public function pollData(Request $request): JsonResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'election_id' => 'nullable|integer|exists:elections,id',
             'source'      => 'nullable|string|max:100',
             'start_date'  => 'nullable|date|after_or_equal:1900-01-01',
-            'start_date'  => 'nullable|date',
             'end_date'    => 'nullable|date|after_or_equal:start_date',
         ]);
 
-        $electionId = $request->input('election_id');
-        $source = $request->input('source');
-        $startDate = $request->input('start_date') ? Carbon::parse($request->input('start_date')) : null;
-        $endDate = $request->input('end_date') ? Carbon::parse($request->input('end_date')) : null;
+        $electionId = $validated['election_id'] ?? null;
+        $source = $validated['source'] ?? null;
+        $startDate = !empty($validated['start_date']) ? Carbon::parse($validated['start_date']) : null;
+        $endDate = !empty($validated['end_date']) ? Carbon::parse($validated['end_date']) : null;
 
         $pollData = $this->dataService->getPollData($electionId, $source, $startDate, $endDate);
 
