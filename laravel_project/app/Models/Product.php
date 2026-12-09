@@ -21,10 +21,8 @@ class Product extends Model
         'warehouse_id',
     ];
 
-    protected $guarded = [
-        'stock_quantity',
-    ];
-
+    // stock_quantity は StockTransaction 経由でのみ変更する
+    // (stock_quantity は $fillable に含まれていないため mass-assignment から保護されています)
     protected $casts = [
         'stock_quantity' => 'integer',
         'reorder_point' => 'integer',
