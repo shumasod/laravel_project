@@ -26,14 +26,6 @@ class Review extends Model
         'photos',
     ];
 
-    protected $guarded = [
-        'is_verified',
-        'is_published',
-        'admin_response',
-        'admin_responded_at',
-        'helpful_count',
-    ];
-
     protected $casts = [
         'overall_rating' => 'integer',
         'cleanliness_rating' => 'integer',
