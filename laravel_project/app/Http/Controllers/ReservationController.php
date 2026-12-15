@@ -46,11 +46,6 @@ class ReservationController extends Controller
             ->diffInDays(\Carbon\Carbon::parse($validated['check_out_date']));
         $validated['total_amount'] = $room->price_per_night * $nights;
 
-        Reservation::create($validated);
-            'total_amount' => 'required|numeric|min:0',
-            'notes' => 'nullable|string|max:2000',
-        ]);
-
         $reservation = Reservation::create($validated);
         $reservation->status = Reservation::STATUS_PROVISIONAL;
         $reservation->save();
