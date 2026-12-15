@@ -95,14 +95,7 @@ class ReservationController extends Controller
             ->diffInDays(\Carbon\Carbon::parse($validated['check_out_date']));
         $validated['total_amount'] = $room->price_per_night * $nights;
 
-        $reservation->update($validated);
-            'status' => 'nullable|in:provisional,confirmed,checked_in,checked_out,cancelled,no_show',
-            'total_amount' => 'required|numeric|min:0',
-            'notes' => 'nullable|string|max:2000',
-        ]);
-
         $allowedFields = ['customer_id', 'room_id', 'check_in_date', 'check_out_date', 'total_amount', 'notes'];
-        $reservation->update(array_intersect_key($validated, array_flip($allowedFields)));
         $reservation->update(Arr::only($validated, $allowedFields));
 
         if (!empty($validated['status'])) {
