@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('reviews', ReviewController::class);
 
     // ===== 在庫管理システム =====
+    Route::get('/products/qrcode/batch', [ProductController::class, 'qrcodeBatch'])->name('products.qrcode.batch');
     Route::resource('products', ProductController::class);
     Route::get('/products/{product}/qrcode', [ProductController::class, 'qrcode'])->name('products.qrcode');
     Route::get('/products/{product}/qrcode/download', [ProductController::class, 'qrcodeDownload'])->name('products.qrcode.download');
@@ -71,82 +72,140 @@ Route::middleware('auth')->group(function () {
 
 // ===== 旅行検索サイト =====
 
-// トップ・検索
-Route::get('/travel', [TravelController::class, 'index'])->name('travel.index');
-Route::get('/travel/search', [TravelController::class, 'search'])->name('travel.search');
-Route::get('/travel/suggest', [TravelController::class, 'suggest'])->name('travel.suggest');
+// 公開検索 (レート制限: 60回/分)
+Route::middleware('throttle:api')->group(function () {
+    Route::get('/travel', [TravelController::class, 'index'])->name('travel.index');
+    Route::get('/travel/search', [TravelController::class, 'search'])->name('travel.search');
+    Route::get('/travel/suggest', [TravelController::class, 'suggest'])->name('travel.suggest');
+    Route::get('/travel/accommodations/{id}', [TravelController::class, 'show'])->name('travel.show');
+    Route::get('/travel/accommodations/{id}/plans', [TravelController::class, 'searchPlans'])->name('travel.plans');
+    Route::get('/travel/accommodations/{id}/reviews', [TravelController::class, 'reviews'])->name('travel.reviews');
+    Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
+    Route::get('/travel/areas', [TravelController::class, 'areas'])->name('travel.areas');
+});
+// 公開エンドポイント (rate limited)
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/travel', [TravelController::class, 'index'])->name('travel.index');
+    Route::get('/travel/search', [TravelController::class, 'search'])->name('travel.search');
+    Route::get('/travel/suggest', [TravelController::class, 'suggest'])->name('travel.suggest');
+    Route::get('/travel/areas', [TravelController::class, 'areas'])->name('travel.areas');
+});
+// トップ・検索 (rate limited)
+Route::get('/travel', [TravelController::class, 'index'])->middleware('throttle:60,1')->name('travel.index');
+Route::get('/travel/search', [TravelController::class, 'search'])->middleware('throttle:30,1')->name('travel.search');
+Route::get('/travel/suggest', [TravelController::class, 'suggest'])->middleware('throttle:60,1')->name('travel.suggest');
 
 // 施設詳細
 Route::get('/travel/accommodations/{id}', [TravelController::class, 'show'])->name('travel.show');
 Route::get('/travel/accommodations/{id}/plans', [TravelController::class, 'searchPlans'])->name('travel.plans');
 Route::get('/travel/accommodations/{id}/reviews', [TravelController::class, 'reviews'])->name('travel.reviews');
 
-// 予約フロー
-Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
-Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm');
-Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->name('travel.booking.complete');
+// 予約フロー・お気に入り (認証必須 + rate limited)
+Route::middleware(['auth', 'throttle:20,1'])->group(function () {
+    Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
+    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm');
+    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->middleware('throttle:5,1')->name('travel.booking.complete');
+// 予約フロー (認証必須 + レート制限)
+Route::middleware(['auth', 'throttle:20,1'])->group(function () {
+Route::middleware('auth')->group(function () {
+    Route::get('/travel/booking/{plan}', [TravelController::class, 'booking'])->name('travel.booking');
+    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm')->middleware('throttle:10,1');
+    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->name('travel.booking.complete')->middleware('throttle:5,1');
+});
 
-// お気に入り
-Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add');
-Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove');
+// お気に入り (認証必須 + レート制限)
+Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+    Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add');
+    Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove');
+Route::middleware('auth')->group(function () {
+    Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add')->middleware('throttle:30,1');
+    Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove')->middleware('throttle:30,1');
+});
 
-// エリアAPI
-Route::get('/travel/areas', [TravelController::class, 'areas'])->name('travel.areas');
+// 予約フロー・お気に入り (認証必須 + 書き込みレート制限: 20回/分)
+Route::middleware(['auth', 'throttle:api-write'])->group(function () {
+    Route::post('/travel/booking/confirm', [TravelController::class, 'confirmBooking'])->name('travel.booking.confirm');
+    Route::post('/travel/booking/complete', [TravelController::class, 'completeBooking'])->name('travel.booking.complete');
+    Route::post('/travel/favorites', [TravelController::class, 'addFavorite'])->name('travel.favorites.add');
+    Route::delete('/travel/favorites/{accommodation}', [TravelController::class, 'removeFavorite'])->name('travel.favorites.remove');
+});
 
 // ===== イベント検索システム =====
 
-// トップ・検索
+// 公開読み取り (レート制限: 60回/分)
+Route::middleware('throttle:api')->group(function () {
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/search', [EventController::class, 'search'])->name('events.search');
+    Route::get('/events/calendar', [EventController::class, 'calendar'])->name('events.calendar');
+    Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
+    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
+    Route::get('/api/events/search', [EventController::class, 'apiSearch'])->name('events.api.search');
+});
+
+// お気に入り書き込み (認証必須 + 書き込みレート制限: 20回/分)
+Route::middleware(['auth', 'throttle:api-write'])->group(function () {
+    Route::post('/events/favorites', [EventController::class, 'addFavorite'])->name('events.favorites.add');
+    Route::delete('/events/favorites/{eventId}', [EventController::class, 'removeFavorite'])->name('events.favorites.remove');
+});
+
+// ===== 選挙分析システム =====
+
+// 公開読み取り
+// トップ・検索 (rate limited)
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
-Route::get('/events/search', [EventController::class, 'search'])->name('events.search');
-Route::get('/events/calendar', [EventController::class, 'calendar'])->name('events.calendar');
+Route::get('/events', [EventController::class, 'index'])->middleware('throttle:60,1')->name('events.index');
+Route::get('/events/search', [EventController::class, 'search'])->middleware('throttle:30,1')->name('events.search');
+Route::get('/events/calendar', [EventController::class, 'calendar'])->middleware('throttle:60,1')->name('events.calendar');
 
 // イベント詳細
 Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
 
-// お気に入り
-Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
-Route::post('/events/favorites', [EventController::class, 'addFavorite'])->name('events.favorites.add');
-Route::delete('/events/favorites/{eventId}', [EventController::class, 'removeFavorite'])->name('events.favorites.remove');
+// お気に入り (認証必須 + レート制限)
+Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
+    Route::post('/events/favorites', [EventController::class, 'addFavorite'])->name('events.favorites.add')->middleware('throttle:30,1');
+    Route::delete('/events/favorites/{eventId}', [EventController::class, 'removeFavorite'])->name('events.favorites.remove')->middleware('throttle:30,1');
+});
 
-// API
-Route::get('/api/events/search', [EventController::class, 'apiSearch'])->name('events.api.search');
+// API (rate limited)
+Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middleware('throttle:30,1')->name('events.api.search');
+Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middleware('throttle:60,1')->name('events.api.search');
 
 // ===== 選挙分析システム =====
 
-// ダッシュボード
+// 公開読み取りルート
 Route::get('/elections/dashboard', [ElectionController::class, 'dashboard'])->name('elections.dashboard');
-
-// 選挙関連
 Route::get('/elections', [ElectionController::class, 'index'])->name('elections.index');
-Route::post('/elections', [ElectionController::class, 'store'])->name('elections.store');
 Route::get('/elections/{election}', [ElectionController::class, 'show'])->name('elections.show');
-
-// 議席予測
-Route::post('/elections/{election}/predict', [ElectionController::class, 'predict'])->name('elections.predict');
 Route::get('/elections/{election}/predictions', [ElectionController::class, 'getPredictions'])->name('elections.predictions');
 Route::get('/elections/{election}/validate-accuracy', [ElectionController::class, 'validateAccuracy'])->name('elections.validate-accuracy');
-
-// 選挙比較
 Route::get('/elections-compare', [ElectionController::class, 'compare'])->name('elections.compare');
-
-// 選挙結果登録
-Route::post('/elections/{election}/results', [ElectionController::class, 'storeResult'])->name('elections.results.store');
-
-// 世論調査データ
-Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-data.index');
-Route::post('/poll-data', [ElectionController::class, 'storePollData'])->name('poll-data.store');
-
-// 政党関連
-Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
-Route::post('/parties', [ElectionController::class, 'storeParty'])->name('parties.store');
-Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
-
-// 選挙区関連
-Route::get('/election-districts', [ElectionController::class, 'districts'])->name('districts.index');
-
-// インポート・エクスポート
-Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv');
 Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
+Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-data.index');
+Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
+Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
+Route::get('/election-districts', [ElectionController::class, 'districts'])->name('districts.index');
+Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
+
+// 管理者のみ書き込み可能なルート (throttle + auth + admin)
+Route::middleware(['auth', 'can:admin'])->group(function () {
+    Route::post('/elections', [ElectionController::class, 'store'])->name('elections.store')->middleware('throttle:10,1');
+    Route::post('/elections/{election}/results', [ElectionController::class, 'storeResult'])->name('elections.results.store')->middleware('throttle:30,1');
+    Route::post('/elections/{election}/predict', [ElectionController::class, 'predict'])->name('elections.predict')->middleware('throttle:5,1');
+    Route::post('/poll-data', [ElectionController::class, 'storePollData'])->name('poll-data.store')->middleware('throttle:30,1');
+    Route::post('/parties', [ElectionController::class, 'storeParty'])->name('parties.store')->middleware('throttle:10,1');
+    Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv')->middleware('throttle:5,1');
+});
+
+// 書き込み操作 (認証必須 + 書き込みレート制限: 20回/分)
+Route::middleware(['auth', 'throttle:api-write'])->group(function () {
+    Route::post('/elections', [ElectionController::class, 'store'])->name('elections.store');
+    Route::post('/elections/{election}/predict', [ElectionController::class, 'predict'])->name('elections.predict');
+    Route::post('/elections/{election}/results', [ElectionController::class, 'storeResult'])->name('elections.results.store');
+    Route::post('/poll-data', [ElectionController::class, 'storePollData'])->name('poll-data.store');
+    Route::post('/parties', [ElectionController::class, 'storeParty'])->name('parties.store');
+    Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv');
+});
 
 // ===== テスト用ルート (local環境のみ) =====
 if (!app()->environment('local', 'testing')) {
