@@ -450,7 +450,7 @@ class ElectionController extends Controller
     {
         Gate::authorize('admin');
 
-        $request->validate([
+        $validated = $request->validate([
             'file' => 'required|file|mimes:csv,txt|max:10240',
             'type' => 'required|in:election,poll',
             'election_type' => 'required_if:type,election|in:house_of_representatives,house_of_councillors',
@@ -458,8 +458,8 @@ class ElectionController extends Controller
 
         $filePath = $request->file('file')->getRealPath();
 
-        if ($request->type === 'election') {
-            $result = $this->dataService->importElectionDataFromCsv($filePath, $request->election_type);
+        if ($validated['type'] === 'election') {
+            $result = $this->dataService->importElectionDataFromCsv($filePath, $validated['election_type'] ?? null);
         } else {
             $result = $this->dataService->importPollDataFromCsv($filePath);
         }
