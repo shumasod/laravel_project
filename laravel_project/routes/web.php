@@ -56,7 +56,11 @@ Route::middleware('auth')->group(function () {
 
     // レビュー関連のカスタムルート
     Route::post('/reviews/{review}/helpful', [ReviewController::class, 'addHelpfulVote'])->name('reviews.helpful');
-    Route::post('/reviews/{review}/admin-response', [ReviewController::class, 'addAdminResponse'])->name('reviews.admin-response');
+
+    // 管理者専用: レビュー返信
+    Route::middleware('can:admin')->group(function () {
+        Route::post('/reviews/{review}/admin-response', [ReviewController::class, 'addAdminResponse'])->name('reviews.admin-response');
+    });
 });
 
 // レポート関連のルート (認証必須)
