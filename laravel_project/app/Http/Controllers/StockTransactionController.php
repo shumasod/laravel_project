@@ -97,6 +97,8 @@ class StockTransactionController extends Controller
 
     public function export(Request $request)
     {
+        Gate::authorize('admin');
+
         $query = StockTransaction::query()->with('product');
 
         if ($request->filled('type')) {
