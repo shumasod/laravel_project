@@ -71,7 +71,8 @@ class TravelController extends Controller
             'longitude' => 'nullable|numeric',
         ]);
 
-        $customerId = auth()->id();
+        $customer = auth()->check() ? Customer::where('email', auth()->user()->email)->first() : null;
+        $customerId = $customer?->id;
         $sessionId = session()->getId();
 
         $results = $this->searchService->search($params, $customerId, $sessionId);
