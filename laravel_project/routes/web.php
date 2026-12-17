@@ -56,7 +56,11 @@ Route::middleware('auth')->group(function () {
 
     // レビュー関連のカスタムルート
     Route::post('/reviews/{review}/helpful', [ReviewController::class, 'addHelpfulVote'])->name('reviews.helpful');
-    Route::post('/reviews/{review}/admin-response', [ReviewController::class, 'addAdminResponse'])->name('reviews.admin-response');
+
+    // 管理者専用: レビュー返信
+    Route::middleware('can:admin')->group(function () {
+        Route::post('/reviews/{review}/admin-response', [ReviewController::class, 'addAdminResponse'])->name('reviews.admin-response');
+    });
 });
 
 // レポート関連のルート (認証必須)
@@ -116,6 +120,28 @@ Route::middleware(['auth', 'throttle:api-write'])->group(function () {
 
 // ===== 選挙分析システム =====
 
+// 公開読み取り
+// トップ・検索 (rate limited)
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+Route::get('/events', [EventController::class, 'index'])->middleware('throttle:60,1')->name('events.index');
+Route::get('/events/search', [EventController::class, 'search'])->middleware('throttle:30,1')->name('events.search');
+Route::get('/events/calendar', [EventController::class, 'calendar'])->middleware('throttle:60,1')->name('events.calendar');
+
+// イベント詳細
+Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
+
+// お気に入り (認証必須 + レート制限)
+Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
+    Route::post('/events/favorites', [EventController::class, 'addFavorite'])->name('events.favorites.add')->middleware('throttle:30,1');
+    Route::delete('/events/favorites/{eventId}', [EventController::class, 'removeFavorite'])->name('events.favorites.remove')->middleware('throttle:30,1');
+});
+
+// API (rate limited)
+Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middleware('throttle:30,1')->name('events.api.search');
+
+// ===== 選挙分析システム =====
+
 // 公開読み取りルート
 Route::get('/elections/dashboard', [ElectionController::class, 'dashboard'])->name('elections.dashboard');
 Route::get('/elections', [ElectionController::class, 'index'])->name('elections.index');
@@ -128,7 +154,6 @@ Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-da
 Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
 Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
 Route::get('/election-districts', [ElectionController::class, 'districts'])->name('districts.index');
-Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
 
 // 管理者のみ書き込み可能なルート (throttle + auth + admin)
 Route::middleware(['auth', 'can:admin'])->group(function () {
@@ -140,15 +165,6 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv')->middleware('throttle:5,1');
 });
 
-// 書き込み操作 (認証必須 + 書き込みレート制限: 20回/分)
-Route::middleware(['auth', 'throttle:api-write'])->group(function () {
-    Route::post('/elections', [ElectionController::class, 'store'])->name('elections.store');
-    Route::post('/elections/{election}/predict', [ElectionController::class, 'predict'])->name('elections.predict');
-    Route::post('/elections/{election}/results', [ElectionController::class, 'storeResult'])->name('elections.results.store');
-    Route::post('/poll-data', [ElectionController::class, 'storePollData'])->name('poll-data.store');
-    Route::post('/parties', [ElectionController::class, 'storeParty'])->name('parties.store');
-    Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv');
-});
 
 // ===== テスト用ルート (local環境のみ) =====
 if (!app()->environment('local', 'testing')) {

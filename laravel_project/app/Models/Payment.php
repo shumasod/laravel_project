@@ -19,15 +19,7 @@ class Payment extends Model
         'notes',
     ];
 
-    // 決済状態・返金・取引IDはサービス層でのみ設定する
-    protected $guarded = [
-        'status',
-        'transaction_id',
-        'payment_details',
-        'refund_reason',
-        'failure_reason',
-        'notes',
-    ];
+    // $fillableが設定されているため$guardedは不要（Laravelは$fillableを優先する）
 
     protected $casts = [
         'amount' => 'decimal:2',
