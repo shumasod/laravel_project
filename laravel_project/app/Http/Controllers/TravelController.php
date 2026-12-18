@@ -71,7 +71,8 @@ class TravelController extends Controller
             'longitude' => 'nullable|numeric',
         ]);
 
-        $customerId = auth()->id();
+        $customer = auth()->check() ? Customer::where('email', auth()->user()->email)->first() : null;
+        $customerId = $customer?->id;
         $sessionId = session()->getId();
 
         $results = $this->searchService->search($params, $customerId, $sessionId);
@@ -94,7 +95,8 @@ class TravelController extends Controller
      */
     public function show(Request $request, int $id)
     {
-        $customerId = auth()->id();
+        $customer = auth()->check() ? Customer::where('email', auth()->user()->email)->first() : null;
+        $customerId = $customer?->id;
         $sessionId = session()->getId();
 
         $accommodation = $this->searchService->getAccommodationDetail($id, $customerId, $sessionId);

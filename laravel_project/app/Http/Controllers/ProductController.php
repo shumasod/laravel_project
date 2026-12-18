@@ -71,11 +71,6 @@ class ProductController extends Controller
         ]);
 
         Product::create($validated);
-        $initialStock = $validated['stock_quantity'];
-        unset($validated['stock_quantity']);
-        $product = Product::create($validated);
-        $product->stock_quantity = $initialStock;
-        $product->save();
 
         return redirect()->route('products.index')->with('success', '商品を登録しました');
     }
@@ -85,6 +80,9 @@ class ProductController extends Controller
         Gate::authorize('admin');
 
         $transactions = $product->stockTransactions()->latest()->paginate(50);
+        $transactions = $product->stockTransactions()
+            ->latest()
+            ->paginate(50);
 
         return view('products.show', compact('product', 'transactions'));
     }
@@ -132,13 +130,12 @@ class ProductController extends Controller
         $g = hexdec(substr($fgHex, 2, 2));
         $b = hexdec(substr($fgHex, 4, 2));
 
-        Gate::authorize('admin');
         $url = route('products.show', $product);
         $svg = QrCode::format('svg')
             ->size(200)
             ->errorCorrection('M')
             ->color($r, $g, $b)
-            ->generate(route('products.show', $product));
+            ->generate($url);
 
         return response($svg, 200)->header('Content-Type', 'image/svg+xml');
     }
@@ -147,8 +144,6 @@ class ProductController extends Controller
     {
         Gate::authorize('admin');
 
-        $png = QrCode::format('png')->size(300)->errorCorrection('M')->generate(route('products.show', $product));
-        Gate::authorize('admin');
         $url = route('products.show', $product);
         $png = QrCode::format('png')
             ->size(300)
