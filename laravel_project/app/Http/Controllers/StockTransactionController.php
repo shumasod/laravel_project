@@ -60,8 +60,6 @@ class StockTransactionController extends Controller
             'product_id' => 'nullable|integer|exists:products,id',
         ]);
 
-        $query = \App\Models\StockTransaction::query()
-            ->with('product');
         $query = StockTransaction::query()->with('product');
 
         if ($request->filled('type')) {
@@ -97,6 +95,8 @@ class StockTransactionController extends Controller
 
     public function export(Request $request)
     {
+        Gate::authorize('admin');
+
         $query = StockTransaction::query()->with('product');
 
         if ($request->filled('type')) {
