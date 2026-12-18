@@ -79,6 +79,7 @@ class ProductController extends Controller
     {
         Gate::authorize('admin');
 
+        $transactions = $product->stockTransactions()->latest()->paginate(50);
         $transactions = $product->stockTransactions()
             ->latest()
             ->paginate(50);
