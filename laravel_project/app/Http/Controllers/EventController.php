@@ -133,10 +133,11 @@ class EventController extends Controller
     public function addFavorite(Request $request)
     {
         $request->validate([
+        $validated = $request->validate([
             'event_id' => 'required|string|max:100',
         ]);
 
-        $eventId = $request->input('event_id');
+        $eventId = $validated['event_id'];
 
         // サーバー側でイベントデータを取得し、クライアント供給データは使用しない
         $event = $this->eventService->findById($eventId);
@@ -197,7 +198,6 @@ class EventController extends Controller
 
         $region = $validated['region'] ?? '東京';
         $month = $validated['month'] ?? date('Y-m');
-        $month  = $validated['month'] ?? date('Y-m');
 
         $startDate = $month . '-01';
         $endDate = date('Y-m-t', strtotime($startDate));
