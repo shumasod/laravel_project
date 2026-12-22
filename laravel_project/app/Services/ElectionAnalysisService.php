@@ -594,6 +594,7 @@ class ElectionAnalysisService
         $polls = PollData::where('party_id', $partyId)
             ->whereBetween('survey_end_date', [$startDate, $endDate])
             ->orderBy('survey_end_date')
+            ->take(1000)
             ->get();
 
         $trends = [];
@@ -645,10 +646,12 @@ class ElectionAnalysisService
     {
         $predictions = SeatPrediction::with('party')
             ->where('election_id', $electionId)
+            ->take(500)
             ->get();
 
         $actualResults = ElectionResult::with('party')
             ->where('election_id', $electionId)
+            ->take(500)
             ->get()
             ->groupBy('party_id')
             ->map(function ($results) {
