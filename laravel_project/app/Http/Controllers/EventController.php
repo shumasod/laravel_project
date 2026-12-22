@@ -42,7 +42,7 @@ class EventController extends Controller
             'region' => 'required|string|max:100',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
-            'category' => 'nullable|string',
+            'category' => 'nullable|string|max:100',
         ]);
 
         $region = $validated['region'];
@@ -236,7 +236,7 @@ class EventController extends Controller
             'region' => 'required|string|max:100',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
-            'category' => 'nullable|string',
+            'category' => 'nullable|string|max:100',
         ]);
 
         $events = $this->eventService->searchEvents(
