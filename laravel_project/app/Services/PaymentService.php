@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Payment;
 use App\Models\Reservation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Exception;
 
 class PaymentService
@@ -71,7 +72,7 @@ class PaymentService
         // テスト用に常に成功を返す
         return [
             'success' => true,
-            'transaction_id' => 'TXN_' . strtoupper(uniqid()),
+            'transaction_id' => 'TXN_' . strtoupper(str_replace('-', '', Str::uuid()->toString())),
         ];
 
         // 実際の実装例（Stripeの場合）:
