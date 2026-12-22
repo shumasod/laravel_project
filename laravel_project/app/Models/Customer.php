@@ -25,13 +25,8 @@ class Customer extends Model
     // total_stays, total_spent は updateStayHistory() 経由でのみ更新
     // deletion_requested, deletion_requested_at は requestDeletion() 経由でのみ更新
     // last_stay_date は内部処理でのみ更新
-    protected $guarded = [
-        'total_stays',
-        'total_spent',
-        'last_stay_date',
-        'deletion_requested',
-        'deletion_requested_at',
-    ];
+    // These fields are intentionally absent from $fillable. $guarded is not declared here because
+    // when $fillable is non-empty Laravel ignores $guarded entirely (they cannot both apply).
 
     protected $casts = [
         'last_stay_date' => 'datetime',
