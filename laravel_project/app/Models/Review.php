@@ -26,7 +26,9 @@ class Review extends Model
         'photos',
     ];
 
-    // $fillableが設定されているため$guardedは不要（Laravelは$fillableを優先する）
+    protected $hidden = [
+        'reservation_id',
+    ];
 
     protected $casts = [
         'overall_rating' => 'integer',
