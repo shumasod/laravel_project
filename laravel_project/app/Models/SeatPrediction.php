@@ -24,6 +24,11 @@ class SeatPrediction extends Model
         'predicted_at',
     ];
 
+    protected $hidden = [
+        'analysis_factors',
+        'methodology',
+    ];
+
     protected $casts = [
         'predicted_seats' => 'integer',
         'min_seats' => 'integer',
