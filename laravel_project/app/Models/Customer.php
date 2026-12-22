@@ -33,6 +33,11 @@ class Customer extends Model
         'deletion_requested_at',
     ];
 
+    protected $hidden = [
+        'deletion_requested',
+        'deletion_requested_at',
+    ];
+
     protected $casts = [
         'last_stay_date' => 'datetime',
         'total_spent' => 'decimal:2',
