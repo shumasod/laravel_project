@@ -18,6 +18,10 @@ class PlanOption extends Model
         'is_required',
     ];
 
+    protected $hidden = [
+        'price_type',
+    ];
+
     protected $casts = [
         'is_required' => 'boolean',
     ];
