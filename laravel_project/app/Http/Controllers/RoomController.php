@@ -35,7 +35,7 @@ class RoomController extends Controller
             'room_type' => 'required|string|max:255',
             'price_per_night' => 'required|numeric|min:0',
             'capacity' => 'required|integer|min:1',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
             'is_available' => 'boolean',
         ]);
 
@@ -71,7 +71,7 @@ class RoomController extends Controller
             'room_type' => 'required|string|max:255',
             'price_per_night' => 'required|numeric|min:0',
             'capacity' => 'required|integer|min:1',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
             'is_available' => 'boolean',
         ]);
 
