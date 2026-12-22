@@ -299,9 +299,6 @@ class TravelController extends Controller
             'accommodation_id' => 'required|exists:accommodations,id',
         ]);
 
-        if (!auth()->check()) {
-            return response()->json(['status' => 'error', 'message' => 'ログインが必要です'], 401);
-        }
         $customer = Customer::where('email', auth()->user()->email)->first();
         if (!$customer) {
             return response()->json(['status' => 'error', 'message' => '顧客情報が見つかりません'], 403);
@@ -320,9 +317,6 @@ class TravelController extends Controller
      */
     public function removeFavorite(Request $request, int $accommodationId): JsonResponse
     {
-        if (!auth()->check()) {
-            return response()->json(['status' => 'error', 'message' => 'ログインが必要です'], 401);
-        }
         $customer = Customer::where('email', auth()->user()->email)->first();
         if (!$customer) {
             return response()->json(['status' => 'error', 'message' => '顧客情報が見つかりません'], 403);
