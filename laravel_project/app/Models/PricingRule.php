@@ -26,6 +26,11 @@ class PricingRule extends Model
         'valid_to',
     ];
 
+    protected $hidden = [
+        'conditions',
+        'value',
+    ];
+
     protected $casts = [
         'conditions' => 'array',
         'value' => 'decimal:2',
