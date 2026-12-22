@@ -55,7 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->name('payments.cancel');
 
     // レビュー関連のカスタムルート
-    Route::post('/reviews/{review}/helpful', [ReviewController::class, 'addHelpfulVote'])->name('reviews.helpful');
+    Route::post('/reviews/{review}/helpful', [ReviewController::class, 'addHelpfulVote'])->middleware('throttle:10,1')->name('reviews.helpful');
 
     // 管理者専用: レビュー返信
     Route::middleware('can:admin')->group(function () {
