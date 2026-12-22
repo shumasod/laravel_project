@@ -35,6 +35,12 @@ class Room extends Model
         'display_order',
     ];
 
+    protected $hidden = [
+        'base_price_weekday',
+        'base_price_weekend',
+        'display_order',
+    ];
+
     protected $casts = [
         'price_per_night' => 'decimal:2',
         'is_available' => 'boolean',
