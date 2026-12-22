@@ -64,7 +64,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // レポート関連のルート (認証必須)
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'throttle:10,1'])->group(function () {
     Route::get('/reports/dashboard', [ReportController::class, 'dashboard'])->name('reports.dashboard');
     Route::get('/reports/reservations', [ReportController::class, 'reservations'])->name('reports.reservations');
     Route::get('/reports/revenue', [ReportController::class, 'revenue'])->name('reports.revenue');
