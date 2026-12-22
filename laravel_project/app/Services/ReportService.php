@@ -113,7 +113,7 @@ class ReportService
         $totalRooms = $accommodation->rooms()->count();
         $days = $startDate->diffInDays($endDate);
 
-        // 期間内の予約された部屋数
+        // 期間内の予約された部屋数（DB集計でメモリ効率化）
         $occupiedRoomNights = Reservation::whereHas('room', function ($q) use ($accommodationId) {
             $q->where('accommodation_id', $accommodationId);
         })
@@ -126,10 +126,8 @@ class ReportService
                             ->where('check_out_date', '>=', $endDate);
                     });
             })
-            ->get()
-            ->sum(function ($reservation) {
-                return $reservation->getNumberOfNights();
-            });
+            ->selectRaw('SUM(DATEDIFF(check_out_date, check_in_date)) as total_nights')
+            ->value('total_nights') ?? 0;
 
         $totalRoomNights = $totalRooms * $days;
         $occupancyRate = $totalRoomNights > 0
