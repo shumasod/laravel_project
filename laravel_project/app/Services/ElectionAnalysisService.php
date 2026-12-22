@@ -210,6 +210,7 @@ class ElectionAnalysisService
 
         $results = ElectionResult::with('party')
             ->where('election_id', $previousElection->id)
+            ->take(500)
             ->get()
             ->groupBy('party.name');
 
