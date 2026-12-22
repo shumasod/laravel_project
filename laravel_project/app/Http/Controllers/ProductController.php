@@ -174,7 +174,7 @@ class ProductController extends Controller
 
     public function qrAll()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::orderBy('name')->take(500)->get();
         return view('products.qr-all', compact('products'));
     }
 
@@ -182,6 +182,7 @@ class ProductController extends Controller
     {
         $alertProducts = Product::belowReorderPoint()
             ->orderBy('stock_quantity', 'asc')
+            ->take(500)
             ->get()
             ->map(function ($p) {
                 $p->deficit = $p->reorder_point - $p->stock_quantity;
@@ -246,6 +247,7 @@ class ProductController extends Controller
     {
         $products = Product::belowReorderPoint()
             ->orderBy('stock_quantity', 'asc')
+            ->take(500)
             ->get()
             ->map(function ($p) {
                 $p->order_quantity = max(0, $p->reorder_point * 2 - $p->stock_quantity);
@@ -319,7 +321,7 @@ class ProductController extends Controller
 
     public function qrcodeBatch()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::orderBy('name')->take(500)->get();
         return view('products.qrcode-batch', compact('products'));
     }
 }
