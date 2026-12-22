@@ -43,6 +43,7 @@ class ElectionController extends Controller
                 Carbon::create($toYear, 12, 31)
             )
             ->orderBy('election_date', 'desc')
+            ->take(100)
             ->get();
 
         // 参議院選挙一覧
@@ -52,6 +53,7 @@ class ElectionController extends Controller
                 Carbon::create($toYear, 12, 31)
             )
             ->orderBy('election_date', 'desc')
+            ->take(100)
             ->get();
 
         // 最新の世論調査（各政党）
