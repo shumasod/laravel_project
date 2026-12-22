@@ -17,6 +17,11 @@ class SearchHistory extends Model
         'result_count',
     ];
 
+    protected $hidden = [
+        'session_id',
+        'search_params',
+    ];
+
     protected $casts = [
         'search_params' => 'array',
     ];
