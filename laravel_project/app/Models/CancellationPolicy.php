@@ -18,6 +18,11 @@ class CancellationPolicy extends Model
         'rules',
     ];
 
+    protected $hidden = [
+        'rules',
+        'code',
+    ];
+
     protected $casts = [
         'rules' => 'array',
     ];
