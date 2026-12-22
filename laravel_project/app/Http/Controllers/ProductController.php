@@ -66,8 +66,8 @@ class ProductController extends Controller
             'sku'            => ['required', 'string', 'max:100', 'unique:products'],
             'name'           => ['required', 'string', 'max:255'],
             'description'    => ['nullable', 'string'],
-            'stock_quantity' => ['required', 'integer', 'min:0'],
-            'reorder_point'  => ['required', 'integer', 'min:0'],
+            'stock_quantity' => ['required', 'integer', 'min:0', 'max:9999999'],
+            'reorder_point'  => ['required', 'integer', 'min:0', 'max:9999999'],
         ]);
 
         $product = Product::create($validated);
@@ -103,7 +103,7 @@ class ProductController extends Controller
             'sku'           => ['required', 'string', 'max:100', 'unique:products,sku,' . $product->id],
             'name'          => ['required', 'string', 'max:255'],
             'description'   => ['nullable', 'string'],
-            'reorder_point' => ['required', 'integer', 'min:0'],
+            'reorder_point' => ['required', 'integer', 'min:0', 'max:9999999'],
         ]);
 
         $product->update($validated);
