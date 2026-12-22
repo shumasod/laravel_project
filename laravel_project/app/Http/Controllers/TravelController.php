@@ -154,7 +154,7 @@ class TravelController extends Controller
     public function searchPlans(Request $request, int $id): JsonResponse
     {
         $params = $request->validate([
-            'check_in' => 'required|date|after_or_equal:today',
+            'check_in' => 'required|date|after_or_equal:today|before:' . now()->addYears(2)->toDateString(),
             'check_out' => 'required|date|after:check_in',
             'guests' => 'required|integer|min:1|max:20',
             'rooms' => 'nullable|integer|min:1|max:10',
@@ -176,10 +176,10 @@ class TravelController extends Controller
         $plan = RoomPlan::with(['room.accommodation', 'cancellationPolicy'])->findOrFail($planId);
 
         $params = $request->validate([
-            'check_in' => 'required|date|after_or_equal:today',
+            'check_in' => 'required|date|after_or_equal:today|before:' . now()->addYears(2)->toDateString(),
             'check_out' => 'required|date|after:check_in',
-            'guests' => 'required|integer|min:1',
-            'rooms' => 'nullable|integer|min:1',
+            'guests' => 'required|integer|min:1|max:50',
+            'rooms' => 'nullable|integer|min:1|max:20',
         ]);
 
         $checkIn = Carbon::parse($params['check_in']);
