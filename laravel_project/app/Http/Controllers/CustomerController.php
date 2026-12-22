@@ -44,7 +44,7 @@ class CustomerController extends Controller
     {
         Gate::authorize('admin');
 
-        $customer->load('reservations.room.accommodation');
+        $customer->load(['reservations' => fn($q) => $q->latest()->take(100)->with('room.accommodation')]);
         return view('customers.show', compact('customer'));
     }
 
