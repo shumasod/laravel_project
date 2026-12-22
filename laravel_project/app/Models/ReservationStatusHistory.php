@@ -18,6 +18,11 @@ class ReservationStatusHistory extends Model
         'changed_by_user_id',
     ];
 
+    protected $hidden = [
+        'changed_by_user_id',
+        'notes',
+    ];
+
     public function reservation(): BelongsTo
     {
         return $this->belongsTo(Reservation::class);
