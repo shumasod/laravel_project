@@ -21,6 +21,10 @@ class Payment extends Model
 
     // $fillableが設定されているため$guardedは不要（Laravelは$fillableを優先する）
 
+    protected $hidden = [
+        'payment_details',
+    ];
+
     protected $casts = [
         'amount' => 'decimal:2',
         'refund_amount' => 'decimal:2',
