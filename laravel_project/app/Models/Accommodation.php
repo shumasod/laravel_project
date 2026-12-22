@@ -38,18 +38,9 @@ class Accommodation extends Model
         'cancellation_policy_id',
     ];
 
-    protected $guarded = [
-        'review_score',
-        'review_count',
-        'cleanliness_score',
-        'service_score',
-        'location_score',
-        'facility_score',
-        'value_score',
-        'is_featured',
-        'is_new',
-        'display_priority',
-    ];
+    // $fillable is set above, so $guarded is ignored by Laravel — removed to avoid confusion.
+    // review_score, review_count, *_score, is_featured, is_new, display_priority are intentionally
+    // absent from $fillable and must be updated through dedicated service methods.
 
     protected $casts = [
         'latitude' => 'decimal:7',
