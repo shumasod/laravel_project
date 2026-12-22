@@ -64,15 +64,16 @@ class NotificationService
     public function sendCheckInRemindersForTomorrow(): int
     {
         $tomorrow = now()->addDay()->startOfDay();
-        $reservations = Reservation::where('check_in_date', $tomorrow)
-            ->where('status', Reservation::STATUS_CONFIRMED)
-            ->get();
 
         $count = 0;
-        foreach ($reservations as $reservation) {
-            $this->sendCheckInReminder($reservation);
-            $count++;
-        }
+        Reservation::where('check_in_date', $tomorrow)
+            ->where('status', Reservation::STATUS_CONFIRMED)
+            ->chunk(100, function ($reservations) use (&$count) {
+                foreach ($reservations as $reservation) {
+                    $this->sendCheckInReminder($reservation);
+                    $count++;
+                }
+            });
 
         return $count;
     }
