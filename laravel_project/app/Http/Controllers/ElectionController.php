@@ -62,7 +62,7 @@ class ElectionController extends Controller
             ->groupBy('party.name');
 
         // 政党一覧
-        $parties = PoliticalParty::active()->orderBy('name')->get();
+        $parties = PoliticalParty::active()->orderBy('name')->take(200)->get();
 
         // 統計サマリー
         $summary = [
