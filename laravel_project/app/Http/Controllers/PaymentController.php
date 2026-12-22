@@ -58,7 +58,7 @@ class PaymentController extends Controller
         Gate::authorize('admin');
         $validated = $request->validate([
             'reservation_id' => 'required|exists:reservations,id',
-            'amount' => 'required|numeric|min:0',
+            'amount' => 'required|numeric|min:0|max:9999999',
             'payment_method' => 'required|in:credit_card,bank_transfer,cash,digital_wallet',
             'payment_gateway' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:2000',
