@@ -115,20 +115,20 @@ class PointTransaction extends Model
         $today = now()->toDateString();
         $expiredCount = 0;
 
-        $expiringTransactions = self::where('type', self::TYPE_EARN)
+        self::where('type', self::TYPE_EARN)
             ->where('expire_date', '<', $today)
             ->where('points', '>', 0)
-            ->get()
-            ->groupBy('customer_id');
+            ->chunk(200, function ($transactions) use (&$expiredCount) {
+                $grouped = $transactions->groupBy('customer_id');
+                foreach ($grouped as $customerId => $customerTx) {
+                    $totalExpiring = $customerTx->sum('points');
 
-        foreach ($expiringTransactions as $customerId => $transactions) {
-            $totalExpiring = $transactions->sum('points');
+                    // 実際にはより複雑なFIFOロジックが必要
+                    // ここでは簡略化
 
-            // 実際にはより複雑なFIFOロジックが必要
-            // ここでは簡略化
-
-            $expiredCount += $totalExpiring;
-        }
+                    $expiredCount += $totalExpiring;
+                }
+            });
 
         return $expiredCount;
     }
