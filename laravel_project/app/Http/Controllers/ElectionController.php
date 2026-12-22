@@ -352,7 +352,7 @@ class ElectionController extends Controller
             'english_name' => 'nullable|string|max:100',
             'color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'founded_date' => 'nullable|date',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
         ]);
 
         $party = PoliticalParty::create($validated);
@@ -482,6 +482,7 @@ class ElectionController extends Controller
             'predictions' => SeatPrediction::with('party')
                 ->where('election_id', $election->id)
                 ->orderBy('predicted_seats', 'desc')
+                ->take(500)
                 ->get()
                 ->toArray(),
             'generated_at' => now()->toDateTimeString(),
