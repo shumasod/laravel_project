@@ -25,6 +25,12 @@ class Area extends Model
         'is_popular',
     ];
 
+    protected $hidden = [
+        'display_order',
+        'code',
+        'parent_id',
+    ];
+
     protected $casts = [
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
