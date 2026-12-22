@@ -175,6 +175,11 @@ class InventoryService
         Carbon $startDate,
         Carbon $endDate
     ): array {
+        $maxDays = 365;
+        if ($startDate->diffInDays($endDate) > $maxDays) {
+            $endDate = $startDate->copy()->addDays($maxDays);
+        }
+
         return RoomInventory::where('accommodation_id', $accommodationId)
             ->where('room_type', $roomType)
             ->whereBetween('date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
