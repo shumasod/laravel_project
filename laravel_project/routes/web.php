@@ -108,7 +108,6 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/events/search', [EventController::class, 'search'])->name('events.search');
     Route::get('/events/calendar', [EventController::class, 'calendar'])->name('events.calendar');
     Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
-    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
     Route::get('/api/events/search', [EventController::class, 'apiSearch'])->name('events.api.search');
 });
 
