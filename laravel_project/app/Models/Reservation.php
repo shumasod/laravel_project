@@ -43,6 +43,12 @@ class Reservation extends Model
 
     // $fillableが設定されているため$guardedは不要（Laravelは$fillableを優先する）
 
+    protected $hidden = [
+        'created_by_user_id',
+        'updated_by_user_id',
+        'price_breakdown',
+    ];
+
     protected $casts = [
         'check_in_date' => 'date',
         'check_out_date' => 'date',
