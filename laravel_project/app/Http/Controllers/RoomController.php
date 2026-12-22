@@ -21,7 +21,7 @@ class RoomController extends Controller
     {
         Gate::authorize('admin');
 
-        $accommodations = Accommodation::all();
+        $accommodations = Accommodation::paginate(50);
         return view('rooms.create', compact('accommodations'));
     }
 
@@ -57,7 +57,7 @@ class RoomController extends Controller
     {
         Gate::authorize('admin');
 
-        $accommodations = Accommodation::all();
+        $accommodations = Accommodation::paginate(50);
         return view('rooms.edit', compact('room', 'accommodations'));
     }
 
