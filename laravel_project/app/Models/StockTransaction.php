@@ -25,6 +25,10 @@ class StockTransaction extends Model
         'created_by',
     ];
 
+    protected $hidden = [
+        'created_by',
+    ];
+
     protected $casts = [
         'type' => StockTransactionType::class,
         'quantity' => 'integer',
