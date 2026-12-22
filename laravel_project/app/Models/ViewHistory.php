@@ -18,6 +18,10 @@ class ViewHistory extends Model
         'last_viewed_at',
     ];
 
+    protected $hidden = [
+        'session_id',
+    ];
+
     protected $casts = [
         'last_viewed_at' => 'datetime',
     ];
