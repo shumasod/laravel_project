@@ -23,6 +23,12 @@ class ElectionResult extends Model
         'notes',
     ];
 
+    protected $hidden = [
+        'notes',
+        'election_id',
+        'district_id',
+    ];
+
     protected $casts = [
         'votes' => 'integer',
         'vote_share' => 'decimal:2',
