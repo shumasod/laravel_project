@@ -65,13 +65,12 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku'            => ['required', 'string', 'max:100', 'unique:products'],
             'name'           => ['required', 'string', 'max:255'],
-            'description'    => ['nullable', 'string'],
+            'description'    => ['nullable', 'string', 'max:5000'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
             'reorder_point'  => ['required', 'integer', 'min:0'],
         ]);
 
         $product = Product::create($validated);
-        Product::create($validated);
 
         return redirect()->route('products.index')->with('success', '商品を登録しました');
     }
@@ -102,7 +101,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku'           => ['required', 'string', 'max:100', 'unique:products,sku,' . $product->id],
             'name'          => ['required', 'string', 'max:255'],
-            'description'   => ['nullable', 'string'],
+            'description'   => ['nullable', 'string', 'max:5000'],
             'reorder_point' => ['required', 'integer', 'min:0'],
         ]);
 
