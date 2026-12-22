@@ -24,6 +24,13 @@ class GuestPreference extends Model
         'notes',
     ];
 
+    protected $hidden = [
+        'allergies',
+        'dietary_restrictions',
+        'special_requests',
+        'notes',
+    ];
+
     protected $casts = [
         'smoking_preference' => 'boolean',
         'quiet_room_preference' => 'boolean',
