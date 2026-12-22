@@ -51,6 +51,11 @@ class Accommodation extends Model
         'display_priority',
     ];
 
+    protected $hidden = [
+        'display_priority',
+        'cancellation_policy_id',
+    ];
+
     protected $casts = [
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
