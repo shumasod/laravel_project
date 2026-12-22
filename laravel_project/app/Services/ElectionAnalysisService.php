@@ -321,6 +321,7 @@ class ElectionAnalysisService
                          COUNT(*) as total_contests,
                          SUM(CASE WHEN election_results.is_winner = 1 THEN 1 ELSE 0 END) as wins')
             ->groupBy('political_parties.name')
+            ->take(100)
             ->get();
 
         $winRates = [];
