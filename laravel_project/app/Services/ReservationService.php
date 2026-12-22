@@ -266,7 +266,7 @@ class ReservationService
 
         $query->where('capacity', '>=', $numberOfGuests);
 
-        $rooms = $query->get();
+        $rooms = $query->take(200)->get();
 
         $availableRooms = [];
 
