@@ -21,9 +21,9 @@ class Product extends Model
         'warehouse_id',
     ];
 
-    protected $guarded = [
-        'stock_quantity',
-    ];
+    // $fillable is set above, so this $guarded declaration is ignored by Laravel.
+    // stock_quantity is intentionally absent from $fillable; update it only through
+    // StockTransaction records to maintain an audit trail.
 
     protected $casts = [
         'stock_quantity' => 'integer',
