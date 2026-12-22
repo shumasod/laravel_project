@@ -147,6 +147,13 @@ class StockTransactionController extends Controller
 
     public function bulkStore(Request $request)
     {
+        $request->validate([
+            'entries'              => 'required|array|max:100',
+            'entries.*.product_id' => 'required|integer|exists:products,id',
+            'entries.*.quantity'   => 'required|integer|min:1|max:10000',
+            'entries.*.reason'     => 'nullable|string|max:500',
+        ]);
+
         $count = 0;
         foreach ($request->input('entries', []) as $entry) {
             if (empty($entry['product_id']) || empty($entry['quantity']) || (int) $entry['quantity'] <= 0) {
