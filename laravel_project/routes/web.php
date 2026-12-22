@@ -142,18 +142,20 @@ Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middlew
 
 // ===== 選挙分析システム =====
 
-// 公開読み取りルート
-Route::get('/elections/dashboard', [ElectionController::class, 'dashboard'])->name('elections.dashboard');
-Route::get('/elections', [ElectionController::class, 'index'])->name('elections.index');
-Route::get('/elections/{election}', [ElectionController::class, 'show'])->name('elections.show');
-Route::get('/elections/{election}/predictions', [ElectionController::class, 'getPredictions'])->name('elections.predictions');
-Route::get('/elections/{election}/validate-accuracy', [ElectionController::class, 'validateAccuracy'])->name('elections.validate-accuracy');
-Route::get('/elections-compare', [ElectionController::class, 'compare'])->name('elections.compare');
-Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
-Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-data.index');
-Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
-Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
-Route::get('/election-districts', [ElectionController::class, 'districts'])->name('districts.index');
+// 公開読み取りルート (レート制限: 60回/分)
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/elections/dashboard', [ElectionController::class, 'dashboard'])->name('elections.dashboard');
+    Route::get('/elections', [ElectionController::class, 'index'])->name('elections.index');
+    Route::get('/elections/{election}', [ElectionController::class, 'show'])->name('elections.show');
+    Route::get('/elections/{election}/predictions', [ElectionController::class, 'getPredictions'])->name('elections.predictions');
+    Route::get('/elections/{election}/validate-accuracy', [ElectionController::class, 'validateAccuracy'])->name('elections.validate-accuracy');
+    Route::get('/elections-compare', [ElectionController::class, 'compare'])->name('elections.compare');
+    Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
+    Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-data.index');
+    Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
+    Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
+    Route::get('/election-districts', [ElectionController::class, 'districts'])->name('districts.index');
+});
 
 // 管理者のみ書き込み可能なルート (throttle + auth + admin)
 Route::middleware(['auth', 'can:admin'])->group(function () {
