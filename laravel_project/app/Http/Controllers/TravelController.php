@@ -57,8 +57,8 @@ class TravelController extends Controller
             'facility_type' => 'nullable|array',
             'facility_type.*' => 'string',
             'meal_type' => 'nullable|string',
-            'min_price' => 'nullable|integer|min:0',
-            'max_price' => 'nullable|integer|min:0',
+            'min_price' => 'nullable|integer|min:0|max:9999999',
+            'max_price' => 'nullable|integer|min:0|max:9999999',
             'star_rating' => 'nullable|array',
             'star_rating.*' => 'integer|min:1|max:5',
             'min_review_score' => 'nullable|numeric|min:0|max:5',
@@ -67,8 +67,8 @@ class TravelController extends Controller
             'sort' => 'nullable|string|in:recommended,price_asc,price_desc,rating_desc,review_count_desc,distance_asc,newest',
             'page' => 'nullable|integer|min:1',
             'per_page' => 'nullable|integer|min:10|max:50',
-            'latitude' => 'nullable|numeric',
-            'longitude' => 'nullable|numeric',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
         ]);
 
         $customer = auth()->check() ? Customer::where('email', auth()->user()->email)->first() : null;
