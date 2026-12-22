@@ -42,6 +42,11 @@ class RoomPlan extends Model
         'display_order',
     ];
 
+    protected $hidden = [
+        'date_prices',
+        'point_rate',
+    ];
+
     protected $casts = [
         'date_prices' => 'array',
         'available_days' => 'array',
