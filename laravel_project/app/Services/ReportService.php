@@ -208,17 +208,17 @@ class ReportService
             ->select('customer_id', DB::raw('COUNT(*) as visit_count'))
             ->groupBy('customer_id')
             ->having('visit_count', '>', 1)
-            ->get()
             ->count();
 
         $repeatRate = $totalCustomers > 0
             ? round(($repeatCustomers / $totalCustomers) * 100, 2)
             : 0;
 
-        // 平均宿泊日数
-        $averageStayDuration = round($query->get()->avg(function ($reservation) {
-            return $reservation->getNumberOfNights();
-        }) ?? 0, 2);
+        // 平均宿泊日数（DB集計でメモリ効率化）
+        $averageStayDuration = round(
+            (clone $query)->selectRaw('AVG(DATEDIFF(check_out_date, check_in_date)) as avg_nights')->value('avg_nights') ?? 0,
+            2
+        );
 
         // 平均ゲスト数
         $averageGuestCount = round($query->avg('number_of_guests') ?? 0, 2);
