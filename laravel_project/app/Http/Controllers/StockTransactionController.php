@@ -141,12 +141,16 @@ class StockTransactionController extends Controller
 
     public function bulk()
     {
+        Gate::authorize('admin');
+
         $products = Product::orderBy('name')->get(['id', 'sku', 'name', 'stock_quantity']);
         return view('stock-transactions.bulk', compact('products'));
     }
 
     public function bulkStore(Request $request)
     {
+        Gate::authorize('admin');
+
         $count = 0;
         foreach ($request->input('entries', []) as $entry) {
             if (empty($entry['product_id']) || empty($entry['quantity']) || (int) $entry['quantity'] <= 0) {
@@ -166,6 +170,8 @@ class StockTransactionController extends Controller
 
     public function quickAdjust(Request $request, Product $product)
     {
+        Gate::authorize('admin');
+
         $request->validate(['delta' => ['required', 'integer', 'in:-1,1']]);
         $delta = $request->integer('delta');
         if ($delta > 0) {
@@ -178,6 +184,8 @@ class StockTransactionController extends Controller
 
     public function summary()
     {
+        Gate::authorize('admin');
+
         $rows = StockTransaction::query()
             ->select('product_id', 'type', DB::raw('SUM(quantity) as total_qty'), DB::raw('COUNT(*) as tx_count'))
             ->with('product:id,sku,name,stock_quantity')
