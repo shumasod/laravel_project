@@ -50,9 +50,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/stock-transactions', [StockTransactionController::class, 'index'])->name('stock-transactions.index');
 
     // 決済関連のカスタムルート
-    Route::post('/payments/{payment}/process', [PaymentController::class, 'process'])->name('payments.process');
-    Route::post('/payments/{payment}/refund', [PaymentController::class, 'refund'])->name('payments.refund');
-    Route::post('/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->name('payments.cancel');
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('/payments/{payment}/process', [PaymentController::class, 'process'])->name('payments.process');
+        Route::post('/payments/{payment}/refund', [PaymentController::class, 'refund'])->name('payments.refund');
+        Route::post('/payments/{payment}/cancel', [PaymentController::class, 'cancel'])->name('payments.cancel');
+    });
 
     // レビュー関連のカスタムルート
     Route::post('/reviews/{review}/helpful', [ReviewController::class, 'addHelpfulVote'])->name('reviews.helpful');
