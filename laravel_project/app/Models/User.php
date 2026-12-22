@@ -38,7 +38,9 @@ class User extends Authenticatable
      *
      * @return array<string, string>
      */
-    protected $guarded = ['is_admin'];
+    // $fillable is set above, so a $guarded declaration is silently ignored by Laravel.
+    // is_admin is intentionally absent from $fillable; it must only be set through
+    // a dedicated admin-promotion action, never via mass assignment.
 
     protected function casts(): array
     {
