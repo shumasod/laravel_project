@@ -340,9 +340,6 @@ class TravelController extends Controller
      */
     public function suggest(Request $request): JsonResponse
     {
-        $request->validate(['q' => 'nullable|string|max:200']);
-
-        $keyword = $request->input('q', '');
         $validated = $request->validate([
             'q' => 'nullable|string|max:100',
         ]);
@@ -363,15 +360,8 @@ class TravelController extends Controller
      */
     public function areas(Request $request): JsonResponse
     {
-        $request->validate([
-            'parent_id' => 'nullable|integer|exists:areas,id',
-            'level'     => 'nullable|integer|min:1|max:5',
-        ]);
-
-        $parentId = $request->integer('parent_id') ?: null;
-        $level = $request->integer('level') ?: null;
         $validated = $request->validate([
-            'parent_id' => 'nullable|integer|min:1',
+            'parent_id' => 'nullable|integer|min:1|exists:areas,id',
             'level'     => 'nullable|integer|min:1|max:5',
         ]);
 
@@ -396,13 +386,6 @@ class TravelController extends Controller
      */
     public function reviews(Request $request, int $accommodationId): JsonResponse
     {
-        $request->validate([
-            'per_page' => 'nullable|integer|min:1|max:100',
-            'sort'     => 'nullable|in:newest,rating_high,rating_low,helpful',
-        ]);
-
-        $perPage = (int) $request->input('per_page', 10);
-        $sort = $request->input('sort', 'newest');
         $validated = $request->validate([
             'per_page' => 'nullable|integer|min:1|max:50',
             'sort'     => 'nullable|in:newest,rating_high,rating_low,helpful',
