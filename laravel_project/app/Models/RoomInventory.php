@@ -19,6 +19,11 @@ class RoomInventory extends Model
         'reserved_rooms',
     ];
 
+    protected $hidden = [
+        'total_rooms',
+        'reserved_rooms',
+    ];
+
     protected $casts = [
         'date' => 'date',
     ];
