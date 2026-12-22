@@ -76,6 +76,7 @@ class ReportService
         $paymentMethodBreakdown = (clone $query)
             ->select('payment_method', DB::raw('SUM(amount) as total'))
             ->groupBy('payment_method')
+            ->take(20)
             ->get()
             ->mapWithKeys(function ($item) {
                 return [$item->payment_method => $item->total];
@@ -86,6 +87,7 @@ class ReportService
             ->select(DB::raw('DATE(paid_at) as date'), DB::raw('SUM(amount) as total'))
             ->groupBy('date')
             ->orderBy('date')
+            ->take(365)
             ->get();
 
         return [
@@ -167,6 +169,7 @@ class ReportService
             ->select('overall_rating', DB::raw('COUNT(*) as count'))
             ->groupBy('overall_rating')
             ->orderBy('overall_rating', 'desc')
+            ->take(10)
             ->get()
             ->mapWithKeys(function ($item) {
                 return [$item->overall_rating => $item->count];
@@ -208,6 +211,7 @@ class ReportService
             ->select('customer_id', DB::raw('COUNT(*) as visit_count'))
             ->groupBy('customer_id')
             ->having('visit_count', '>', 1)
+            ->take(10000)
             ->get()
             ->count();
 
@@ -216,7 +220,7 @@ class ReportService
             : 0;
 
         // 平均宿泊日数
-        $averageStayDuration = round($query->get()->avg(function ($reservation) {
+        $averageStayDuration = round($query->take(10000)->get()->avg(function ($reservation) {
             return $reservation->getNumberOfNights();
         }) ?? 0, 2);
 
