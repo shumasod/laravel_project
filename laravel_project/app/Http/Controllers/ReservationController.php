@@ -23,8 +23,8 @@ class ReservationController extends Controller
     {
         Gate::authorize('admin');
 
-        $customers = Customer::all();
-        $rooms = Room::where('is_available', true)->with('accommodation')->get();
+        $customers = Customer::orderBy('name')->paginate(50);
+        $rooms = Room::where('is_available', true)->with('accommodation')->paginate(50);
         return view('reservations.create', compact('customers', 'rooms'));
     }
 
@@ -66,8 +66,8 @@ class ReservationController extends Controller
     {
         Gate::authorize('admin');
 
-        $customers = Customer::all();
-        $rooms = Room::with('accommodation')->get();
+        $customers = Customer::orderBy('name')->paginate(50);
+        $rooms = Room::with('accommodation')->paginate(50);
         return view('reservations.edit', compact('reservation', 'customers', 'rooms'));
     }
 
