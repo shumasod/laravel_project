@@ -258,7 +258,7 @@ class ProductController extends Controller
     public function duplicate(Product $product)
     {
         $copy = $product->replicate();
-        $copy->sku   = $product->sku . '-copy-' . substr(uniqid(), -4);
+        $copy->sku   = $product->sku . '-copy-' . substr(bin2hex(random_bytes(2)), 0, 4);
         $copy->name  = $product->name . '（コピー）';
         $copy->stock_quantity = 0;
         $copy->save();
