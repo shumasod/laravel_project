@@ -253,7 +253,7 @@ class ElectionDataService
             $query->where('type', $type);
         }
 
-        return $query->get()->toArray();
+        return $query->take(500)->get()->toArray();
     }
 
     /**
@@ -271,7 +271,7 @@ class ElectionDataService
             $query->where('type', $districtType);
         }
 
-        return $query->orderBy('prefecture')->orderBy('name')->get()->toArray();
+        return $query->orderBy('prefecture')->orderBy('name')->take(500)->get()->toArray();
     }
 
     /**
@@ -285,7 +285,7 @@ class ElectionDataService
             $query->active();
         }
 
-        return $query->orderBy('name')->get()->toArray();
+        return $query->orderBy('name')->take(500)->get()->toArray();
     }
 
     /**
@@ -295,6 +295,7 @@ class ElectionDataService
     {
         return ElectionResult::with(['party', 'district'])
             ->where('election_id', $electionId)
+            ->take(1000)
             ->get()
             ->groupBy('party.name')
             ->map(function ($results) {
@@ -331,6 +332,6 @@ class ElectionDataService
             $query->whereBetween('survey_end_date', [$startDate, $endDate]);
         }
 
-        return $query->orderBy('survey_end_date', 'desc')->get()->toArray();
+        return $query->orderBy('survey_end_date', 'desc')->take(500)->get()->toArray();
     }
 }
