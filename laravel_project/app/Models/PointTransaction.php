@@ -18,6 +18,10 @@ class PointTransaction extends Model
         'expire_date',
     ];
 
+    protected $hidden = [
+        'balance_after',
+    ];
+
     protected $casts = [
         'expire_date' => 'date',
     ];
