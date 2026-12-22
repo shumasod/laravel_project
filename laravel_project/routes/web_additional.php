@@ -9,6 +9,8 @@ if (!app()->environment('local', 'testing')) {
     return;
 }
 
+Route::middleware(['auth', 'can:admin'])->group(function () {
+
 // 決済テスト
 Route::get('/test-payment', function (PaymentService $paymentService) {
     try {
@@ -191,3 +193,5 @@ Route::get('/test-notification', function (NotificationService $notificationServ
         ], 500);
     }
 });
+
+}); // end Route::middleware(['auth', 'can:admin'])
