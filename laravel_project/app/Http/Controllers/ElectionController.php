@@ -352,7 +352,7 @@ class ElectionController extends Controller
             'english_name' => 'nullable|string|max:100',
             'color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'founded_date' => 'nullable|date',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:5000',
         ]);
 
         $party = PoliticalParty::create($validated);
