@@ -23,7 +23,7 @@ class StockOperationRequest extends FormRequest
     {
         return [
             'type' => ['required', Rule::enum(StockTransactionType::class)],
-            'quantity' => ['required', 'integer', 'min:1'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:100000'],
             'reason' => ['required', 'string', 'max:1000'],
         ];
     }
