@@ -16,6 +16,11 @@ class Favorite extends Model
         'memo',
     ];
 
+    protected $hidden = [
+        'customer_id',
+        'memo',
+    ];
+
     /**
      * 顧客
      */
