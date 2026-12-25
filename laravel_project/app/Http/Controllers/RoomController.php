@@ -21,7 +21,7 @@ class RoomController extends Controller
     {
         Gate::authorize('admin');
 
-        $accommodations = Accommodation::all();
+        $accommodations = Accommodation::take(500)->get();
         return view('rooms.create', compact('accommodations'));
     }
 
@@ -33,9 +33,9 @@ class RoomController extends Controller
             'accommodation_id' => 'required|exists:accommodations,id',
             'room_number' => 'required|string|max:255',
             'room_type' => 'required|string|max:255',
-            'price_per_night' => 'required|numeric|min:0',
-            'capacity' => 'required|integer|min:1',
-            'description' => 'nullable|string',
+            'price_per_night' => 'required|numeric|min:0|max:9999999',
+            'capacity' => 'required|integer|min:1|max:200',
+            'description' => 'nullable|string|max:5000',
             'is_available' => 'boolean',
         ]);
 
@@ -57,7 +57,7 @@ class RoomController extends Controller
     {
         Gate::authorize('admin');
 
-        $accommodations = Accommodation::all();
+        $accommodations = Accommodation::take(500)->get();
         return view('rooms.edit', compact('room', 'accommodations'));
     }
 
@@ -69,9 +69,9 @@ class RoomController extends Controller
             'accommodation_id' => 'required|exists:accommodations,id',
             'room_number' => 'required|string|max:255',
             'room_type' => 'required|string|max:255',
-            'price_per_night' => 'required|numeric|min:0',
-            'capacity' => 'required|integer|min:1',
-            'description' => 'nullable|string',
+            'price_per_night' => 'required|numeric|min:0|max:9999999',
+            'capacity' => 'required|integer|min:1|max:200',
+            'description' => 'nullable|string|max:5000',
             'is_available' => 'boolean',
         ]);
 
