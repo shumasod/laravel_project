@@ -205,10 +205,10 @@ class TravelController extends Controller
     {
         $validated = $request->validate([
             'plan_id' => 'required|exists:room_plans,id',
-            'check_in' => 'required|date|after_or_equal:today',
+            'check_in' => 'required|date|after_or_equal:today|before:' . now()->addYears(2)->toDateString(),
             'check_out' => 'required|date|after:check_in',
-            'guests' => 'required|integer|min:1',
-            'rooms' => 'nullable|integer|min:1',
+            'guests' => 'required|integer|min:1|max:50',
+            'rooms' => 'nullable|integer|min:1|max:20',
             'name' => 'required|string|max:100',
             'name_kana' => 'required|string|max:100',
             'email' => 'required|email',
@@ -241,10 +241,10 @@ class TravelController extends Controller
     {
         $validated = $request->validate([
             'plan_id' => 'required|exists:room_plans,id',
-            'check_in' => 'required|date|after_or_equal:today',
+            'check_in' => 'required|date|after_or_equal:today|before:' . now()->addYears(2)->toDateString(),
             'check_out' => 'required|date|after:check_in',
-            'guests' => 'required|integer|min:1',
-            'rooms' => 'nullable|integer|min:1',
+            'guests' => 'required|integer|min:1|max:50',
+            'rooms' => 'nullable|integer|min:1|max:20',
             'name' => 'required|string|max:100',
             'name_kana' => 'required|string|max:100',
             'email' => 'required|email',
