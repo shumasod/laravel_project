@@ -482,6 +482,7 @@ class ElectionController extends Controller
             'predictions' => SeatPrediction::with('party')
                 ->where('election_id', $election->id)
                 ->orderBy('predicted_seats', 'desc')
+                ->take(500)
                 ->get()
                 ->toArray(),
             'generated_at' => now()->toDateTimeString(),
