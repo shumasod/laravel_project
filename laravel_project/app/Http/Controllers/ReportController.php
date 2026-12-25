@@ -44,9 +44,10 @@ class ReportController extends Controller
     {
         Gate::authorize('admin');
 
+        $maxStartDate = now()->subYears(3)->toDateString();
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
+            'start_date'       => "nullable|date|after:{$maxStartDate}",
             'end_date'         => 'nullable|date|after_or_equal:start_date',
         ]);
 
@@ -69,9 +70,10 @@ class ReportController extends Controller
     {
         Gate::authorize('admin');
 
+        $maxStartDate = now()->subYears(3)->toDateString();
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
+            'start_date'       => "nullable|date|after:{$maxStartDate}",
             'end_date'         => 'nullable|date|after_or_equal:start_date',
         ]);
 
@@ -94,9 +96,10 @@ class ReportController extends Controller
     {
         Gate::authorize('admin');
 
+        $maxStartDate = now()->subYears(3)->toDateString();
         $request->validate([
             'accommodation_id' => 'required|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
+            'start_date'       => "nullable|date|after:{$maxStartDate}",
             'end_date'         => 'nullable|date|after_or_equal:start_date',
         ]);
 
