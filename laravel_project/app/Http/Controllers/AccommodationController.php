@@ -32,7 +32,7 @@ class AccommodationController extends Controller
             'phone'                    => 'nullable|string|max:20',
             'email'                    => 'nullable|email|max:255',
             'facility_type'            => 'nullable|string|max:100',
-            'description_long'         => 'nullable|string',
+            'description_long'         => 'nullable|string|max:10000',
             'check_in_time'            => 'nullable|string|max:10',
             'check_out_time'           => 'nullable|string|max:10',
             'check_in_end'             => 'nullable|string|max:10',
