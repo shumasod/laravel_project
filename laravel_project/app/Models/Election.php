@@ -28,6 +28,12 @@ class Election extends Model
         'notes',
     ];
 
+    protected $hidden = [
+        'notes',
+        'single_seat_districts',
+        'proportional_seats',
+    ];
+
     protected $casts = [
         'election_date' => 'date',
         'announcement_date' => 'date',
