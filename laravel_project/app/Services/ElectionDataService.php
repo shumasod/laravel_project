@@ -285,7 +285,7 @@ class ElectionDataService
             $query->active();
         }
 
-        return $query->orderBy('name')->get()->toArray();
+        return $query->orderBy('name')->limit(500)->get()->toArray();
     }
 
     /**
