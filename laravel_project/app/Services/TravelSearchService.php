@@ -183,8 +183,12 @@ class TravelSearchService
     {
         // 距離ソート（緯度経度指定時）
         if ($sort === 'distance_asc' && !empty($params['latitude']) && !empty($params['longitude'])) {
-            $lat = $params['latitude'];
-            $lng = $params['longitude'];
+            $lat = (float) $params['latitude'];
+            $lng = (float) $params['longitude'];
+            // 範囲外の値はacos()でNULLになりソートが機能しないため拒否
+            if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+                return;
+            }
             $query->selectRaw("*, (6371 * acos(cos(radians(?)) * cos(radians(latitude)) * cos(radians(longitude) - radians(?)) + sin(radians(?)) * sin(radians(latitude)))) AS distance", [$lat, $lng, $lat])
                   ->orderBy('distance', 'asc');
             return;
