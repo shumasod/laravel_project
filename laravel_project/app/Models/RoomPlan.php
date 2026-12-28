@@ -13,6 +13,14 @@ class RoomPlan extends Model
 {
     use HasFactory;
 
+    protected $hidden = [
+        'child_price',
+        'infant_price',
+        'date_prices',
+        'sale_start_date',
+        'sale_end_date',
+    ];
+
     protected $fillable = [
         'room_id',
         'name',
