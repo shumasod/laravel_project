@@ -22,6 +22,11 @@ class Landmark extends Model
         'is_popular',
     ];
 
+    protected $hidden = [
+        'name_kana',
+        'area_id',
+    ];
+
     protected $casts = [
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
