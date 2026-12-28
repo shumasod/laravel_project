@@ -20,6 +20,9 @@ class InventoryService
         Carbon $endDate,
         int $totalRooms
     ): void {
+        if ($startDate->diffInDays($endDate) > 730) {
+            throw new \InvalidArgumentException("在庫初期化の期間は最大2年間です。");
+        }
         $period = CarbonPeriod::create($startDate, $endDate);
 
         foreach ($period as $date) {
