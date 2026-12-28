@@ -22,6 +22,12 @@ class Station extends Model
         'is_major',
     ];
 
+    protected $hidden = [
+        'line_code',
+        'area_id',
+        'name_kana',
+    ];
+
     protected $casts = [
         'latitude' => 'decimal:7',
         'longitude' => 'decimal:7',
