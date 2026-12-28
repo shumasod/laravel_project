@@ -71,7 +71,6 @@ class ProductController extends Controller
         ]);
 
         $product = Product::create($validated);
-        Product::create($validated);
 
         return redirect()->route('products.index')->with('success', '商品を登録しました');
     }
