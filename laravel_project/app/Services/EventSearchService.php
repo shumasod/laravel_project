@@ -336,16 +336,18 @@ class EventSearchService
     protected function generateGenericEvents(string $region): array
     {
         $currentYear = date('Y');
+        // XSS対策: ユーザー入力をHTMLエンティティ変換してから文字列に埋め込む
+        $safeRegion = htmlspecialchars($region, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         return [
             [
                 'id' => 'generic_1',
-                'title' => "{$region}地域まつり",
-                'description' => "{$region}で開催される地域の伝統的なお祭り。",
+                'title' => "{$safeRegion}地域まつり",
+                'description' => "{$safeRegion}で開催される地域の伝統的なお祭り。",
                 'start_date' => "{$currentYear}-08-15",
                 'end_date' => "{$currentYear}-08-16",
-                'venue' => "{$region}中央公園",
-                'address' => $region,
+                'venue' => "{$safeRegion}中央公園",
+                'address' => $safeRegion,
                 'category' => 'festival',
                 'image_url' => "https://placehold.co/400x300/4caf50/white?text=" . urlencode($region),
                 'url' => null,
@@ -354,12 +356,12 @@ class EventSearchService
             ],
             [
                 'id' => 'generic_2',
-                'title' => "{$region}花火大会",
-                'description' => "{$region}の夏の風物詩。",
+                'title' => "{$safeRegion}花火大会",
+                'description' => "{$safeRegion}の夏の風物詩。",
                 'start_date' => "{$currentYear}-08-01",
                 'end_date' => "{$currentYear}-08-01",
-                'venue' => "{$region}河川敷",
-                'address' => $region,
+                'venue' => "{$safeRegion}河川敷",
+                'address' => $safeRegion,
                 'category' => 'fireworks',
                 'image_url' => "https://placehold.co/400x300/ff9800/white?text=Fireworks",
                 'url' => null,
