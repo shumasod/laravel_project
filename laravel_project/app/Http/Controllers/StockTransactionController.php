@@ -58,6 +58,9 @@ class StockTransactionController extends Controller
         $request->validate([
             'type'       => 'nullable|in:IN,OUT,ADJUST',
             'product_id' => 'nullable|integer|exists:products,id',
+            'date_from'  => 'nullable|date|after:' . now()->subYears(5)->toDateString(),
+            'date_to'    => 'nullable|date|after_or_equal:date_from',
+            'keyword'    => 'nullable|string|max:200',
         ]);
 
         $query = StockTransaction::query()->with('product');
