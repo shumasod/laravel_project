@@ -471,6 +471,8 @@ class ElectionController extends Controller
      */
     public function exportReport(Request $request, Election $election)
     {
+        Gate::authorize('admin');
+
         $request->validate([
             'format' => 'nullable|in:json,csv',
         ]);
