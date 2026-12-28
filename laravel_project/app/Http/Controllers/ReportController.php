@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Services\ReportService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
 use Carbon\Carbon;
 use Inertia\Inertia;
 
@@ -22,8 +21,6 @@ class ReportController extends Controller
      */
     public function dashboard(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
         ]);
@@ -42,12 +39,10 @@ class ReportController extends Controller
      */
     public function reservations(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
-            'end_date'         => 'nullable|date|after_or_equal:start_date',
+            'start_date'       => 'nullable|date|after:1990-01-01',
+            'end_date'         => 'nullable|date|after_or_equal:start_date|before:2100-01-01',
         ]);
 
         $accommodationId = $request->input('accommodation_id');
@@ -67,12 +62,10 @@ class ReportController extends Controller
      */
     public function revenue(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
-            'end_date'         => 'nullable|date|after_or_equal:start_date',
+            'start_date'       => 'nullable|date|after:1990-01-01',
+            'end_date'         => 'nullable|date|after_or_equal:start_date|before:2100-01-01',
         ]);
 
         $accommodationId = $request->input('accommodation_id');
@@ -92,12 +85,10 @@ class ReportController extends Controller
      */
     public function occupancy(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'required|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
-            'end_date'         => 'nullable|date|after_or_equal:start_date',
+            'start_date'       => 'nullable|date|after:1990-01-01',
+            'end_date'         => 'nullable|date|after_or_equal:start_date|before:2100-01-01',
         ]);
 
         $accommodationId = $request->input('accommodation_id');
@@ -117,8 +108,6 @@ class ReportController extends Controller
      */
     public function reviews(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
         ]);
@@ -137,8 +126,6 @@ class ReportController extends Controller
      */
     public function customers(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
         ]);
@@ -157,8 +144,6 @@ class ReportController extends Controller
      */
     public function export(Request $request)
     {
-        Gate::authorize('admin');
-
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
             'type'             => 'nullable|in:dashboard,reservations,revenue,occupancy,reviews,customers',
