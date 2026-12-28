@@ -331,6 +331,6 @@ class ElectionDataService
             $query->whereBetween('survey_end_date', [$startDate, $endDate]);
         }
 
-        return $query->orderBy('survey_end_date', 'desc')->get()->toArray();
+        return $query->orderBy('survey_end_date', 'desc')->limit(1000)->get()->toArray();
     }
 }
