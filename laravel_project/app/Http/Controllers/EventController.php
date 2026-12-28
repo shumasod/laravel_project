@@ -233,10 +233,10 @@ class EventController extends Controller
     public function apiSearch(Request $request)
     {
         $validated = $request->validate([
-            'region' => 'required|string|max:100',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date',
-            'category' => 'nullable|string',
+            'region'     => 'required|string|max:100',
+            'start_date' => 'nullable|date|before:' . now()->addYears(2)->toDateString(),
+            'end_date'   => 'nullable|date|after_or_equal:start_date|before:' . now()->addYears(2)->toDateString(),
+            'category'   => 'nullable|string|max:100',
         ]);
 
         $events = $this->eventService->searchEvents(
