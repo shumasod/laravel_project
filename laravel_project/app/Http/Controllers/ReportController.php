@@ -104,6 +104,10 @@ class ReportController extends Controller
         $startDate = $request->input('start_date') ? Carbon::parse($request->input('start_date')) : null;
         $endDate = $request->input('end_date') ? Carbon::parse($request->input('end_date')) : null;
 
+        if ($startDate && $endDate && $startDate->diffInDays($endDate) > 366) {
+            return back()->withErrors(['date_range' => 'レポート期間は最大1年間です。']);
+        }
+
         $report = $this->reportService->getOccupancyReport($accommodationId, $startDate, $endDate);
 
         return Inertia::render('Reports/Occupancy', [
