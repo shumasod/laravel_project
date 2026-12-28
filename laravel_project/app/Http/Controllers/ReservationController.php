@@ -35,7 +35,7 @@ class ReservationController extends Controller
             'customer_id'    => 'required|exists:customers,id',
             'room_id'        => 'required|exists:rooms,id',
             'check_in_date'  => 'required|date|after_or_equal:today',
-            'check_out_date' => 'required|date|after:check_in_date',
+            'check_out_date' => 'required|date|after:check_in_date|before:' . now()->addYears(2)->toDateString(),
             // モデルの定数に合わせた値のみ許可 (total_amountはサービスが算出)
             'status'         => 'required|in:provisional,confirmed,cancelled',
             'notes'          => 'nullable|string|max:2000',
@@ -79,7 +79,7 @@ class ReservationController extends Controller
             'customer_id'    => 'required|exists:customers,id',
             'room_id'        => 'required|exists:rooms,id',
             'check_in_date'  => 'required|date|before:' . now()->addYears(2)->toDateString(),
-            'check_out_date' => 'required|date|after:check_in_date',
+            'check_out_date' => 'required|date|after:check_in_date|before:' . now()->addYears(2)->toDateString(),
             // モデル定数に合わせた正しいステータス値 (total_amountは再計算)
             'status'         => 'required|in:provisional,confirmed,checked_in,checked_out,cancelled,no_show',
             'notes'          => 'nullable|string|max:2000',
