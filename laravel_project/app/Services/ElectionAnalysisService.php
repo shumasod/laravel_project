@@ -591,9 +591,14 @@ class ElectionAnalysisService
      */
     public function analyzePollTrends(int $partyId, Carbon $startDate, Carbon $endDate): array
     {
+        // 最大5年分・2000件に制限してメモリ使用量を抑制
+        $cappedEndDate = $startDate->copy()->addYears(5);
+        $endDate = $endDate->gt($cappedEndDate) ? $cappedEndDate : $endDate;
+
         $polls = PollData::where('party_id', $partyId)
             ->whereBetween('survey_end_date', [$startDate, $endDate])
             ->orderBy('survey_end_date')
+            ->limit(2000)
             ->get();
 
         $trends = [];
