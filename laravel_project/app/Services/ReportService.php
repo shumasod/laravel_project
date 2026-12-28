@@ -109,6 +109,10 @@ class ReportService
         $startDate = $startDate ?? now()->subMonth();
         $endDate = $endDate ?? now();
 
+        if ($startDate && $endDate && $startDate->diffInDays($endDate) > 366) {
+            throw new \InvalidArgumentException("占有率レポートの期間は最大1年間です。");
+        }
+
         $accommodation = Accommodation::findOrFail($accommodationId);
         $totalRooms = $accommodation->rooms()->count();
         $days = $startDate->diffInDays($endDate);
