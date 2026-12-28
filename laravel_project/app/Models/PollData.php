@@ -44,6 +44,12 @@ class PollData extends Model
         'notes',
     ];
 
+    protected $hidden = [
+        'demographic_breakdown',
+        'regional_breakdown',
+        'notes',
+    ];
+
     protected $casts = [
         'survey_start_date' => 'date',
         'survey_end_date' => 'date',
