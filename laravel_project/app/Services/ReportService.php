@@ -126,10 +126,7 @@ class ReportService
                             ->where('check_out_date', '>=', $endDate);
                     });
             })
-            ->get()
-            ->sum(function ($reservation) {
-                return $reservation->getNumberOfNights();
-            });
+            ->sum(DB::raw('DATEDIFF(check_out_date, check_in_date)'));
 
         $totalRoomNights = $totalRooms * $days;
         $occupancyRate = $totalRoomNights > 0
