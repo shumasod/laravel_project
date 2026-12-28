@@ -27,6 +27,9 @@ class ReservationService
             $checkIn = Carbon::parse($data['check_in_date']);
             $checkOut = Carbon::parse($data['check_out_date']);
             $numberOfGuests = $data['number_of_guests'] ?? 1;
+            if ($numberOfGuests < 1 || $numberOfGuests > 50) {
+                throw new \InvalidArgumentException('宿泊人数は1〜50名の範囲で指定してください。');
+            }
 
             // 在庫チェックと予約
             $available = $this->inventoryService->checkAvailability(
