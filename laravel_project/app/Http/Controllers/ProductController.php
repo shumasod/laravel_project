@@ -76,8 +76,6 @@ class ProductController extends Controller
         return redirect()->route('products.index')->with('success', '商品を登録しました');
     }
 
-    public function show(Product $product)
-    {
         Gate::authorize('admin');
 
         $transactions = $product->stockTransactions()->latest()->paginate(50);
