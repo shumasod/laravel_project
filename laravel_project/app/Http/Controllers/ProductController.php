@@ -319,7 +319,7 @@ class ProductController extends Controller
 
     public function qrcodeBatch()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::orderBy('name')->limit(500)->get();
         return view('products.qrcode-batch', compact('products'));
     }
 }
