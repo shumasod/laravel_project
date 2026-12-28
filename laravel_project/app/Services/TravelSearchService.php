@@ -137,10 +137,12 @@ class TravelSearchService
 
         // アメニティ
         if (!empty($params['amenities'])) {
-            $amenityIds = is_array($params['amenities']) ? $params['amenities'] : [$params['amenities']];
-            foreach ($amenityIds as $amenityId) {
-                $query->whereHas('amenities', fn($q) => $q->where('amenity_id', $amenityId));
-            }
+            $amenityIds = array_map('intval', is_array($params['amenities']) ? $params['amenities'] : [$params['amenities']]);
+            $query->where(function ($q) use ($amenityIds) {
+                foreach ($amenityIds as $amenityId) {
+                    $q->whereHas('amenities', fn($aq) => $aq->where('amenity_id', $amenityId));
+                }
+            });
         }
 
         // 食事条件
