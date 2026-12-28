@@ -81,24 +81,28 @@ class CheckInOutService
             );
         }
 
-        // チェックアウト実行
-        $success = $reservation->checkOut($userId);
+        // チェックアウト実行（追加料金・宿泊履歴をトランザクションで原子的に処理）
+        $success = \DB::transaction(function () use ($reservation, $userId, $extraCharge, $hoursLate) {
+            $result = $reservation->checkOut($userId);
 
-        if ($success && $extraCharge > 0) {
-            $reservation->total_amount += $extraCharge;
-            $currentBreakdown = $reservation->price_breakdown ?? [];
-            $currentBreakdown['late_check_out'] = [
-                'hours_late' => $hoursLate ?? 0,
-                'charge' => $extraCharge,
-            ];
-            $reservation->price_breakdown = $currentBreakdown;
-            $reservation->save();
-        }
+            if ($result && $extraCharge > 0) {
+                $reservation->total_amount += $extraCharge;
+                $currentBreakdown = $reservation->price_breakdown ?? [];
+                $currentBreakdown['late_check_out'] = [
+                    'hours_late' => $hoursLate ?? 0,
+                    'charge' => $extraCharge,
+                ];
+                $reservation->price_breakdown = $currentBreakdown;
+                $reservation->save();
+            }
 
-        // 宿泊履歴を更新
-        if ($success) {
-            $reservation->customer->updateStayHistory((float) $reservation->total_amount);
-        }
+            // 宿泊履歴を更新
+            if ($result) {
+                $reservation->customer->updateStayHistory((float) $reservation->total_amount);
+            }
+
+            return $result;
+        });
 
         return [
             'success' => $success,
