@@ -182,6 +182,7 @@ class ProductController extends Controller
     {
         $alertProducts = Product::belowReorderPoint()
             ->orderBy('stock_quantity', 'asc')
+            ->limit(500)
             ->get()
             ->map(function ($p) {
                 $p->deficit = $p->reorder_point - $p->stock_quantity;
