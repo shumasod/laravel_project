@@ -166,6 +166,11 @@ class ReviewController extends Controller
     public function edit(Review $review)
     {
         $review->load('reservation.room.accommodation');
+
+        $userCustomer = Customer::where('email', auth()->user()->email)->first();
+        if (!$userCustomer || $review->customer_id !== $userCustomer->id) {
+            abort(403, '自分のレビューのみ編集できます。');
+        }
         return view('reviews.edit', compact('review'));
     }
 
