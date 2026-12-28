@@ -115,7 +115,10 @@ class ElectionController extends Controller
      */
     public function show(Election $election)
     {
-        $election->load(['results.party', 'results.district', 'seatPredictions.party']);
+        $election->load([
+            'results' => fn($q) => $q->with(['party', 'district'])->limit(600),
+            'seatPredictions' => fn($q) => $q->with('party')->latest('predicted_at')->limit(200),
+        ]);
 
         // 政党別集計
         $resultsByParty = $election->results
