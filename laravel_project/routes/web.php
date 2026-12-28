@@ -149,7 +149,6 @@ Route::get('/elections/{election}', [ElectionController::class, 'show'])->name('
 Route::get('/elections/{election}/predictions', [ElectionController::class, 'getPredictions'])->name('elections.predictions');
 Route::get('/elections/{election}/validate-accuracy', [ElectionController::class, 'validateAccuracy'])->name('elections.validate-accuracy');
 Route::get('/elections-compare', [ElectionController::class, 'compare'])->name('elections.compare');
-Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export');
 Route::get('/poll-data', [ElectionController::class, 'pollData'])->name('poll-data.index');
 Route::get('/parties', [ElectionController::class, 'parties'])->name('parties.index');
 Route::get('/parties/{party}/trend', [ElectionController::class, 'partyTrend'])->name('parties.trend');
@@ -163,6 +162,7 @@ Route::middleware(['auth', 'can:admin'])->group(function () {
     Route::post('/poll-data', [ElectionController::class, 'storePollData'])->name('poll-data.store')->middleware('throttle:30,1');
     Route::post('/parties', [ElectionController::class, 'storeParty'])->name('parties.store')->middleware('throttle:10,1');
     Route::post('/elections/import-csv', [ElectionController::class, 'importCsv'])->name('elections.import-csv')->middleware('throttle:5,1');
+    Route::get('/elections/{election}/export', [ElectionController::class, 'exportReport'])->name('elections.export')->middleware('throttle:10,1');
 });
 
 
