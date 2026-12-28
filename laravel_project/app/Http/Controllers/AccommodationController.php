@@ -68,7 +68,7 @@ class AccommodationController extends Controller
     {
         Gate::authorize('admin');
 
-        $accommodation->load('rooms');
+        $accommodation->load(['rooms' => fn($q) => $q->orderBy('room_number')->limit(200)]);
         return view('accommodations.show', compact('accommodation'));
     }
 
