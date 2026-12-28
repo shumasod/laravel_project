@@ -71,7 +71,7 @@ class PaymentService
         // テスト用に常に成功を返す
         return [
             'success' => true,
-            'transaction_id' => 'TXN_' . strtoupper(uniqid()),
+            'transaction_id' => 'TXN_' . strtoupper(bin2hex(random_bytes(8))),
         ];
 
         // 実際の実装例（Stripeの場合）:
