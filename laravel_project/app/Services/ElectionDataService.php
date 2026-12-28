@@ -125,11 +125,18 @@ class ElectionDataService
         try {
             DB::beginTransaction();
 
-            if (!file_exists($filePath)) {
+            // パストラバーサル防止: 許可されたインポートディレクトリ内に限定
+            $allowedBase = realpath(storage_path('app/imports'));
+            $realPath = realpath($filePath);
+            if ($realPath === false || $allowedBase === false || strpos($realPath, $allowedBase . DIRECTORY_SEPARATOR) !== 0) {
+                throw new \Exception("不正なファイルパスです");
+            }
+
+            if (!file_exists($realPath)) {
                 throw new \Exception("指定されたファイルが見つかりません");
             }
 
-            $handle = fopen($filePath, 'r');
+            $handle = fopen($realPath, 'r');
             $header = fgetcsv($handle);
 
             if ($header === false) {
