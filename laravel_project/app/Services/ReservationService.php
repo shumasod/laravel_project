@@ -28,6 +28,14 @@ class ReservationService
             $checkOut = Carbon::parse($data['check_out_date']);
             $numberOfGuests = $data['number_of_guests'] ?? 1;
 
+            if (!$checkIn->lt($checkOut)) {
+                throw new \InvalidArgumentException('チェックアウト日はチェックイン日より後である必要があります。');
+            }
+
+            if ($checkOut->diffInDays($checkIn) > 90) {
+                throw new \InvalidArgumentException('宿泊期間は最大90日です。');
+            }
+
             // 在庫チェックと予約
             $available = $this->inventoryService->checkAvailability(
                 $room->accommodation_id,
