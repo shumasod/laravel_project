@@ -21,9 +21,6 @@ class Product extends Model
         'warehouse_id',
     ];
 
-    protected $guarded = [
-        'stock_quantity',
-    ];
 
     protected $casts = [
         'stock_quantity' => 'integer',
