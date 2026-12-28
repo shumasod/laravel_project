@@ -295,6 +295,7 @@ class ElectionDataService
     {
         return ElectionResult::with(['party', 'district'])
             ->where('election_id', $electionId)
+            ->limit(2000)
             ->get()
             ->groupBy('party.name')
             ->map(function ($results) {
