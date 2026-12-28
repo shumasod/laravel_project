@@ -108,37 +108,15 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/events/search', [EventController::class, 'search'])->name('events.search');
     Route::get('/events/calendar', [EventController::class, 'calendar'])->name('events.calendar');
     Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
-    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
     Route::get('/api/events/search', [EventController::class, 'apiSearch'])->name('events.api.search');
 });
 
-// お気に入り書き込み (認証必須 + 書き込みレート制限: 20回/分)
+// お気に入り (認証必須 + レート制限)
 Route::middleware(['auth', 'throttle:api-write'])->group(function () {
+    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
     Route::post('/events/favorites', [EventController::class, 'addFavorite'])->name('events.favorites.add');
     Route::delete('/events/favorites/{eventId}', [EventController::class, 'removeFavorite'])->name('events.favorites.remove');
 });
-
-// ===== 選挙分析システム =====
-
-// 公開読み取り
-// トップ・検索 (rate limited)
-Route::get('/events', [EventController::class, 'index'])->name('events.index');
-Route::get('/events', [EventController::class, 'index'])->middleware('throttle:60,1')->name('events.index');
-Route::get('/events/search', [EventController::class, 'search'])->middleware('throttle:30,1')->name('events.search');
-Route::get('/events/calendar', [EventController::class, 'calendar'])->middleware('throttle:60,1')->name('events.calendar');
-
-// イベント詳細
-Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
-
-// お気に入り (認証必須 + レート制限)
-Route::middleware(['auth', 'throttle:30,1'])->group(function () {
-    Route::get('/events/my/favorites', [EventController::class, 'favorites'])->name('events.favorites');
-    Route::post('/events/favorites', [EventController::class, 'addFavorite'])->name('events.favorites.add')->middleware('throttle:30,1');
-    Route::delete('/events/favorites/{eventId}', [EventController::class, 'removeFavorite'])->name('events.favorites.remove')->middleware('throttle:30,1');
-});
-
-// API (rate limited)
-Route::get('/api/events/search', [EventController::class, 'apiSearch'])->middleware('throttle:30,1')->name('events.api.search');
 
 // ===== 選挙分析システム =====
 
