@@ -271,7 +271,7 @@ class ElectionDataService
             $query->where('type', $districtType);
         }
 
-        return $query->orderBy('prefecture')->orderBy('name')->get()->toArray();
+        return $query->orderBy('prefecture')->orderBy('name')->limit(500)->get()->toArray();
     }
 
     /**
@@ -285,7 +285,7 @@ class ElectionDataService
             $query->active();
         }
 
-        return $query->orderBy('name')->get()->toArray();
+        return $query->orderBy('name')->limit(200)->get()->toArray();
     }
 
     /**
@@ -331,6 +331,6 @@ class ElectionDataService
             $query->whereBetween('survey_end_date', [$startDate, $endDate]);
         }
 
-        return $query->orderBy('survey_end_date', 'desc')->get()->toArray();
+        return $query->orderBy('survey_end_date', 'desc')->limit(1000)->get()->toArray();
     }
 }
