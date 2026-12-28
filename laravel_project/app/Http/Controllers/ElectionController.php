@@ -12,8 +12,6 @@ use App\Services\ElectionDataService;
 use App\Services\ElectionAnalysisService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class ElectionController extends Controller
@@ -28,13 +26,8 @@ class ElectionController extends Controller
      */
     public function dashboard(Request $request)
     {
-        $request->validate([
-            'from_year' => 'nullable|integer|min:1900|max:2100',
-            'to_year'   => 'nullable|integer|min:1900|max:2100|gte:from_year',
-        ]);
-
-        $fromYear = (int) $request->input('from_year', 2010);
-        $toYear   = (int) $request->input('to_year', 2026);
+        $fromYear = $request->input('from_year', 2010);
+        $toYear = $request->input('to_year', 2026);
 
         // 衆議院選挙一覧
         $hrElections = Election::houseOfRepresentatives()
@@ -88,15 +81,9 @@ class ElectionController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $request->validate([
-            'type'      => 'nullable|string|in:house_of_representatives,house_of_councillors',
-            'from_year' => 'nullable|integer|min:1900|max:2100',
-            'to_year'   => 'nullable|integer|min:1900|max:2100|gte:from_year',
-        ]);
-
-        $type = $request->input('type');
-        $fromYear = (int) $request->input('from_year', 2010);
-        $toYear   = (int) $request->input('to_year', 2026);
+        $type = $request->input('type'); // house_of_representatives / house_of_councillors
+        $fromYear = $request->input('from_year', 2010);
+        $toYear = $request->input('to_year', 2026);
 
         $elections = $this->dataService->getElections($type, $fromYear, $toYear);
 
@@ -149,8 +136,6 @@ class ElectionController extends Controller
      */
     public function predict(Request $request, Election $election): JsonResponse
     {
-        Gate::authorize('admin');
-
         try {
             $result = $this->analysisService->predictSeats($election->id);
 
@@ -160,7 +145,7 @@ class ElectionController extends Controller
                 'data' => $result,
             ]);
         } catch (\Exception $e) {
-            Log::error('Election seat prediction failed', ['election_id' => $election->id, 'error' => $e->getMessage()]);
+            \Illuminate\Support\Facades\Log::error('predict failed', ['error' => $e->getMessage(), 'election_id' => $election->id]);
             return response()->json([
                 'status' => 'error',
                 'message' => '予測中にエラーが発生しました。',
@@ -212,14 +197,14 @@ class ElectionController extends Controller
      */
     public function compare(Request $request): JsonResponse
     {
-        $validated = $request->validate([
+        $request->validate([
             'election1_id' => 'required|exists:elections,id',
             'election2_id' => 'required|exists:elections,id',
         ]);
 
         $comparison = $this->analysisService->compareElections(
-            $validated['election1_id'],
-            $validated['election2_id']
+            $request->election1_id,
+            $request->election2_id
         );
 
         return response()->json([
@@ -233,17 +218,10 @@ class ElectionController extends Controller
      */
     public function pollData(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'election_id' => 'nullable|integer|exists:elections,id',
-            'source'      => 'nullable|string|max:100',
-            'start_date'  => 'nullable|date|after_or_equal:1900-01-01',
-            'end_date'    => 'nullable|date|after_or_equal:start_date',
-        ]);
-
-        $electionId = $validated['election_id'] ?? null;
-        $source = $validated['source'] ?? null;
-        $startDate = !empty($validated['start_date']) ? Carbon::parse($validated['start_date']) : null;
-        $endDate = !empty($validated['end_date']) ? Carbon::parse($validated['end_date']) : null;
+        $electionId = $request->input('election_id');
+        $source = $request->input('source');
+        $startDate = $request->input('start_date') ? Carbon::parse($request->input('start_date')) : null;
+        $endDate = $request->input('end_date') ? Carbon::parse($request->input('end_date')) : null;
 
         $pollData = $this->dataService->getPollData($electionId, $source, $startDate, $endDate);
 
@@ -259,8 +237,6 @@ class ElectionController extends Controller
      */
     public function storePollData(Request $request): JsonResponse
     {
-        Gate::authorize('admin');
-
         $validated = $request->validate([
             'party_id' => 'required|exists:political_parties,id',
             'election_id' => 'nullable|exists:elections,id',
@@ -274,7 +250,7 @@ class ElectionController extends Controller
             'response_rate' => 'nullable|numeric|min:0|max:100',
             'demographic_breakdown' => 'nullable|array',
             'regional_breakdown' => 'nullable|array',
-            'notes' => 'nullable|string|max:2000',
+            'notes' => 'nullable|string',
         ]);
 
         $pollData = PollData::create($validated);
@@ -291,11 +267,6 @@ class ElectionController extends Controller
      */
     public function partyTrend(Request $request, PoliticalParty $party): JsonResponse
     {
-        $request->validate([
-            'start_date' => 'nullable|date|after_or_equal:1900-01-01',
-            'end_date'   => 'nullable|date|after_or_equal:start_date',
-        ]);
-
         $startDate = Carbon::parse($request->input('start_date', '2010-01-01'));
         $endDate = Carbon::parse($request->input('end_date', now()));
 
@@ -344,15 +315,13 @@ class ElectionController extends Controller
      */
     public function storeParty(Request $request): JsonResponse
     {
-        Gate::authorize('admin');
-
         $validated = $request->validate([
             'name' => 'required|string|max:100|unique:political_parties,name',
             'short_name' => 'nullable|string|max:20',
             'english_name' => 'nullable|string|max:100',
             'color' => 'nullable|string|regex:/^#[0-9A-Fa-f]{6}$/',
             'founded_date' => 'nullable|date',
-            'description' => 'nullable|string|max:5000',
+            'description' => 'nullable|string',
         ]);
 
         $party = PoliticalParty::create($validated);
@@ -369,10 +338,6 @@ class ElectionController extends Controller
      */
     public function districts(Request $request): JsonResponse
     {
-        $request->validate([
-            'house_type'    => 'nullable|in:house_of_representatives,house_of_councillors',
-            'district_type' => 'nullable|in:single_seat,proportional',
-        ]);
         $houseType = $request->input('house_type');
         $districtType = $request->input('district_type');
 
@@ -389,8 +354,6 @@ class ElectionController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        Gate::authorize('admin');
-
         $validated = $request->validate([
             'name' => 'required|string|max:200',
             'type' => 'required|in:house_of_representatives,house_of_councillors',
@@ -402,7 +365,7 @@ class ElectionController extends Controller
             'voter_turnout' => 'nullable|numeric|min:0|max:100',
             'total_voters' => 'nullable|integer|min:0',
             'total_votes' => 'nullable|integer|min:0',
-            'notes' => 'nullable|string|max:2000',
+            'notes' => 'nullable|string',
         ]);
 
         $election = Election::create($validated);
@@ -419,8 +382,6 @@ class ElectionController extends Controller
      */
     public function storeResult(Request $request, Election $election): JsonResponse
     {
-        Gate::authorize('admin');
-
         $validated = $request->validate([
             'district_id' => 'required|exists:election_districts,id',
             'party_id' => 'required|exists:political_parties,id',
@@ -430,7 +391,7 @@ class ElectionController extends Controller
             'seats_won' => 'required|integer|min:0',
             'is_winner' => 'boolean',
             'rank' => 'nullable|integer|min:1',
-            'notes' => 'nullable|string|max:2000',
+            'notes' => 'nullable|string',
         ]);
 
         $result = $election->results()->create($validated);
@@ -447,18 +408,16 @@ class ElectionController extends Controller
      */
     public function importCsv(Request $request): JsonResponse
     {
-        Gate::authorize('admin');
-
-        $validated = $request->validate([
-            'file' => 'required|file|mimes:csv,txt|max:10240',
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt',
             'type' => 'required|in:election,poll',
             'election_type' => 'required_if:type,election|in:house_of_representatives,house_of_councillors',
         ]);
 
         $filePath = $request->file('file')->getRealPath();
 
-        if ($validated['type'] === 'election') {
-            $result = $this->dataService->importElectionDataFromCsv($filePath, $validated['election_type'] ?? null);
+        if ($request->type === 'election') {
+            $result = $this->dataService->importElectionDataFromCsv($filePath, $request->election_type);
         } else {
             $result = $this->dataService->importPollDataFromCsv($filePath);
         }
@@ -471,9 +430,6 @@ class ElectionController extends Controller
      */
     public function exportReport(Request $request, Election $election)
     {
-        $request->validate([
-            'format' => 'nullable|in:json,csv',
-        ]);
         $format = $request->input('format', 'json');
 
         $data = [
@@ -518,7 +474,7 @@ class ElectionController extends Controller
             // データ行
             foreach ($data['results'] as $partyName => $result) {
                 fputcsv($file, [
-                    $this->sanitizeCsvCell((string) $partyName),
+                    $partyName,
                     $result['total_seats'],
                     $result['total_votes'],
                     '-',
@@ -530,14 +486,5 @@ class ElectionController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
-    }
-
-    private function sanitizeCsvCell(string $value): string
-    {
-        if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
-            return "\t" . $value;
-        }
-
-        return $value;
     }
 }
