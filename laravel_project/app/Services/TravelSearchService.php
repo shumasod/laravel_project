@@ -487,15 +487,18 @@ class TravelSearchService
     {
         $total = 0;
 
+        // N+1防止: 対象日付分を一括取得してキーマップを作成
+        $dateStrings = [];
         for ($i = 0; $i < $nights; $i++) {
-            $date = $checkIn->copy()->addDays($i);
+            $dateStrings[] = $checkIn->copy()->addDays($i)->format('Y-m-d');
+        }
 
-            // 日付別料金があれば使用
-            $inventory = PlanInventory::where('room_plan_id', $plan->id)
-                ->where('date', $date->format('Y-m-d'))
-                ->first();
+        $inventoryPrices = PlanInventory::where('room_plan_id', $plan->id)
+            ->whereIn('date', $dateStrings)
+            ->pluck('price', 'date');
 
-            $dayPrice = $inventory?->price ?? $plan->base_price;
+        foreach ($dateStrings as $dateStr) {
+            $dayPrice = $inventoryPrices[$dateStr] ?? $plan->base_price;
             $total += $dayPrice * $guests * $rooms;
         }
 
