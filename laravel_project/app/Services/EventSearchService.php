@@ -43,7 +43,7 @@ class EventSearchService
      */
     public function searchEvents(string $region, ?string $startDate = null, ?string $endDate = null, ?string $category = null): array
     {
-        $cacheKey = "events_{$region}_{$startDate}_{$endDate}_{$category}";
+        $cacheKey = 'events_' . md5($region . $startDate . $endDate . $category);
 
         // キャッシュから取得（1時間）
         return Cache::remember($cacheKey, 3600, function () use ($region, $startDate, $endDate, $category) {
@@ -431,22 +431,6 @@ class EventSearchService
             ['name' => '神奈川', 'count' => 350],
             ['name' => '愛知', 'count' => 320],
         ];
-    }
-
-    /**
-     * IDでイベントを検索（信頼できるサーバー側データソースから取得）
-     */
-    public function findById(string $id): ?array
-    {
-        $sampleRegions = ['東京', '大阪', '京都', '北海道', '沖縄', '福岡', '神奈川', '愛知'];
-        foreach ($sampleRegions as $region) {
-            foreach ($this->searchEvents($region) as $event) {
-                if (($event['id'] ?? null) === $id) {
-                    return $event;
-                }
-            }
-        }
-        return null;
     }
 
     /**
