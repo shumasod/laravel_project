@@ -25,6 +25,8 @@ class Product extends Model
         'stock_quantity',
     ];
 
+    protected $hidden = ['reorder_point', 'warehouse_id'];
+
     protected $casts = [
         'stock_quantity' => 'integer',
         'reorder_point' => 'integer',
