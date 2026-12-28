@@ -180,6 +180,9 @@ class CheckInOutService
      */
     public function setStandardCheckInHour(int $hour): void
     {
+        if ($hour < 0 || $hour > 23) {
+            throw new \InvalidArgumentException("Check-in hour must be between 0 and 23, got {$hour}");
+        }
         $this->standardCheckInHour = $hour;
     }
 
@@ -188,6 +191,9 @@ class CheckInOutService
      */
     public function setStandardCheckOutHour(int $hour): void
     {
+        if ($hour < 0 || $hour > 23) {
+            throw new \InvalidArgumentException("Check-out hour must be between 0 and 23, got {$hour}");
+        }
         $this->standardCheckOutHour = $hour;
     }
 }
