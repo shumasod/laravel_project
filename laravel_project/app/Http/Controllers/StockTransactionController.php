@@ -115,7 +115,7 @@ class StockTransactionController extends Controller
             $query->whereDate('created_at', '<=', $request->input('date_to'));
         }
 
-        $transactions = $query->latest()->get();
+        $transactions = $query->latest()->take(50000)->get();
 
         $headers = [
             'Content-Type'        => 'text/csv; charset=UTF-8',
@@ -144,7 +144,7 @@ class StockTransactionController extends Controller
 
     public function bulk()
     {
-        $products = Product::orderBy('name')->get(['id', 'sku', 'name', 'stock_quantity']);
+        $products = Product::orderBy('name')->take(1000)->get(['id', 'sku', 'name', 'stock_quantity']);
         return view('stock-transactions.bulk', compact('products'));
     }
 
@@ -192,6 +192,7 @@ class StockTransactionController extends Controller
             ->select('product_id', 'type', DB::raw('SUM(quantity) as total_qty'), DB::raw('COUNT(*) as tx_count'))
             ->with('product:id,sku,name,stock_quantity')
             ->groupBy('product_id', 'type')
+            ->take(5000)
             ->get();
 
         $summary = [];
