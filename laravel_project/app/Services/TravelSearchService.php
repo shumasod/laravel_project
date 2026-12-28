@@ -229,10 +229,17 @@ class TravelSearchService
             return;
         }
 
+        $safeParams = array_intersect_key($params, array_flip([
+            'keyword', 'area_id', 'prefecture', 'check_in', 'check_out',
+            'guests', 'rooms', 'facility_type', 'meal_type',
+            'min_price', 'max_price', 'star_rating', 'min_review_score',
+            'amenities', 'sort', 'per_page',
+        ]));
+
         SearchHistory::create([
             'customer_id' => $customerId,
             'session_id' => $sessionId,
-            'search_params' => $params,
+            'search_params' => $safeParams,
             'result_count' => $resultCount,
         ]);
     }
