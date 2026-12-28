@@ -10,6 +10,12 @@ class SeatPrediction extends Model
 {
     use HasFactory;
 
+    protected $hidden = [
+        'analysis_factors',
+        'methodology',
+        'confidence_level',
+    ];
+
     protected $fillable = [
         'election_id',
         'party_id',
