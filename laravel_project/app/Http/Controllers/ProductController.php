@@ -319,6 +319,7 @@ class ProductController extends Controller
 
     public function qrcodeBatch()
     {
+        Gate::authorize('admin');
         $products = Product::orderBy('name')->get();
         return view('products.qrcode-batch', compact('products'));
     }
