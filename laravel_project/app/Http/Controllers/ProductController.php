@@ -174,7 +174,8 @@ class ProductController extends Controller
 
     public function qrAll()
     {
-        $products = Product::orderBy('name')->get();
+        Gate::authorize('admin');
+        $products = Product::orderBy('name')->limit(500)->get();
         return view('products.qr-all', compact('products'));
     }
 
@@ -319,7 +320,7 @@ class ProductController extends Controller
 
     public function qrcodeBatch()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::orderBy('name')->limit(500)->get();
         return view('products.qrcode-batch', compact('products'));
     }
 }
