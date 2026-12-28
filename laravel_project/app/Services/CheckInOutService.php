@@ -31,7 +31,7 @@ class CheckInOutService
 
         // アーリーチェックインの判定と追加料金
         if ($isEarly) {
-            $hoursEarly = $scheduledTime->diffInHours($actualTime);
+            $hoursEarly = min((int) $scheduledTime->diffInHours($actualTime), 12);
             $extraCharge = $this->calculateEarlyCheckInCharge(
                 $reservation,
                 $hoursEarly
