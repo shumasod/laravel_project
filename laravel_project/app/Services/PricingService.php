@@ -21,6 +21,11 @@ class PricingService
     ): array {
         $bookingDate = $bookingDate ?? now();
         $nights = $checkIn->diffInDays($checkOut);
+
+        if ($nights > 365) {
+            throw new \InvalidArgumentException('宿泊期間は最大365日です。');
+        }
+
         $period = CarbonPeriod::create($checkIn, $checkOut->subDay());
 
         $breakdown = [];
