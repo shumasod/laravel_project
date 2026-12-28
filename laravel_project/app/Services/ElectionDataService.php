@@ -271,7 +271,7 @@ class ElectionDataService
             $query->where('type', $districtType);
         }
 
-        return $query->orderBy('prefecture')->orderBy('name')->get()->toArray();
+        return $query->orderBy('prefecture')->orderBy('name')->limit(1000)->get()->toArray();
     }
 
     /**
