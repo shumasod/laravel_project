@@ -43,7 +43,8 @@ class EventSearchService
      */
     public function searchEvents(string $region, ?string $startDate = null, ?string $endDate = null, ?string $category = null): array
     {
-        $cacheKey = "events_{$region}_{$startDate}_{$endDate}_{$category}";
+        // ユーザー入力を直接キーに使うとキー衝突が起こるため md5 でハッシュ化
+        $cacheKey = 'events_' . md5("{$region}|{$startDate}|{$endDate}|{$category}");
 
         // キャッシュから取得（1時間）
         return Cache::remember($cacheKey, 3600, function () use ($region, $startDate, $endDate, $category) {
