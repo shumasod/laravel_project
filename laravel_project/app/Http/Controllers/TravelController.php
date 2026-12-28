@@ -57,8 +57,8 @@ class TravelController extends Controller
             'facility_type' => 'nullable|array',
             'facility_type.*' => 'string',
             'meal_type' => 'nullable|string',
-            'min_price' => 'nullable|integer|min:0|max:9999999',
-            'max_price' => 'nullable|integer|min:0|max:9999999',
+            'min_price' => 'nullable|integer|min:0',
+            'max_price' => 'nullable|integer|min:0',
             'star_rating' => 'nullable|array',
             'star_rating.*' => 'integer|min:1|max:5',
             'min_review_score' => 'nullable|numeric|min:0|max:5',
@@ -67,12 +67,11 @@ class TravelController extends Controller
             'sort' => 'nullable|string|in:recommended,price_asc,price_desc,rating_desc,review_count_desc,distance_asc,newest',
             'page' => 'nullable|integer|min:1',
             'per_page' => 'nullable|integer|min:10|max:50',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
+            'latitude' => 'nullable|numeric',
+            'longitude' => 'nullable|numeric',
         ]);
 
-        $customer = auth()->check() ? Customer::where('email', auth()->user()->email)->first() : null;
-        $customerId = $customer?->id;
+        $customerId = auth()->id();
         $sessionId = session()->getId();
 
         $results = $this->searchService->search($params, $customerId, $sessionId);
@@ -95,8 +94,7 @@ class TravelController extends Controller
      */
     public function show(Request $request, int $id)
     {
-        $customer = auth()->check() ? Customer::where('email', auth()->user()->email)->first() : null;
-        $customerId = $customer?->id;
+        $customerId = auth()->id();
         $sessionId = session()->getId();
 
         $accommodation = $this->searchService->getAccommodationDetail($id, $customerId, $sessionId);
@@ -154,7 +152,7 @@ class TravelController extends Controller
     public function searchPlans(Request $request, int $id): JsonResponse
     {
         $params = $request->validate([
-            'check_in' => 'required|date|after_or_equal:today|before:' . now()->addYears(2)->toDateString(),
+            'check_in' => 'required|date|after_or_equal:today',
             'check_out' => 'required|date|after:check_in',
             'guests' => 'required|integer|min:1|max:20',
             'rooms' => 'nullable|integer|min:1|max:10',
@@ -176,10 +174,10 @@ class TravelController extends Controller
         $plan = RoomPlan::with(['room.accommodation', 'cancellationPolicy'])->findOrFail($planId);
 
         $params = $request->validate([
-            'check_in' => 'required|date|after_or_equal:today|before:' . now()->addYears(2)->toDateString(),
+            'check_in' => 'required|date|after_or_equal:today',
             'check_out' => 'required|date|after:check_in',
-            'guests' => 'required|integer|min:1|max:50',
-            'rooms' => 'nullable|integer|min:1|max:20',
+            'guests' => 'required|integer|min:1',
+            'rooms' => 'nullable|integer|min:1',
         ]);
 
         $checkIn = Carbon::parse($params['check_in']);
@@ -299,16 +297,13 @@ class TravelController extends Controller
             'accommodation_id' => 'required|exists:accommodations,id',
         ]);
 
-        if (!auth()->check()) {
+        $customerId = auth()->id();
+        if (!$customerId) {
             return response()->json(['status' => 'error', 'message' => 'ログインが必要です'], 401);
-        }
-        $customer = Customer::where('email', auth()->user()->email)->first();
-        if (!$customer) {
-            return response()->json(['status' => 'error', 'message' => '顧客情報が見つかりません'], 403);
         }
 
         Favorite::firstOrCreate([
-            'customer_id' => $customer->id,
+            'customer_id' => $customerId,
             'accommodation_id' => $validated['accommodation_id'],
         ]);
 
@@ -320,15 +315,12 @@ class TravelController extends Controller
      */
     public function removeFavorite(Request $request, int $accommodationId): JsonResponse
     {
-        if (!auth()->check()) {
+        $customerId = auth()->id();
+        if (!$customerId) {
             return response()->json(['status' => 'error', 'message' => 'ログインが必要です'], 401);
         }
-        $customer = Customer::where('email', auth()->user()->email)->first();
-        if (!$customer) {
-            return response()->json(['status' => 'error', 'message' => '顧客情報が見つかりません'], 403);
-        }
 
-        Favorite::where('customer_id', $customer->id)
+        Favorite::where('customer_id', $customerId)
             ->where('accommodation_id', $accommodationId)
             ->delete();
 
@@ -340,14 +332,7 @@ class TravelController extends Controller
      */
     public function suggest(Request $request): JsonResponse
     {
-        $request->validate(['q' => 'nullable|string|max:200']);
-
         $keyword = $request->input('q', '');
-        $validated = $request->validate([
-            'q' => 'nullable|string|max:100',
-        ]);
-
-        $keyword = $validated['q'] ?? '';
 
         if (mb_strlen($keyword) < 1) {
             return response()->json(['data' => []]);
@@ -363,20 +348,8 @@ class TravelController extends Controller
      */
     public function areas(Request $request): JsonResponse
     {
-        $request->validate([
-            'parent_id' => 'nullable|integer|exists:areas,id',
-            'level'     => 'nullable|integer|min:1|max:5',
-        ]);
-
-        $parentId = $request->integer('parent_id') ?: null;
-        $level = $request->integer('level') ?: null;
-        $validated = $request->validate([
-            'parent_id' => 'nullable|integer|min:1',
-            'level'     => 'nullable|integer|min:1|max:5',
-        ]);
-
-        $parentId = $validated['parent_id'] ?? null;
-        $level    = $validated['level'] ?? null;
+        $parentId = $request->input('parent_id');
+        $level = $request->input('level');
 
         $query = Area::query();
 
@@ -396,20 +369,8 @@ class TravelController extends Controller
      */
     public function reviews(Request $request, int $accommodationId): JsonResponse
     {
-        $request->validate([
-            'per_page' => 'nullable|integer|min:1|max:100',
-            'sort'     => 'nullable|in:newest,rating_high,rating_low,helpful',
-        ]);
-
-        $perPage = (int) $request->input('per_page', 10);
+        $perPage = $request->input('per_page', 10);
         $sort = $request->input('sort', 'newest');
-        $validated = $request->validate([
-            'per_page' => 'nullable|integer|min:1|max:50',
-            'sort'     => 'nullable|in:newest,rating_high,rating_low,helpful',
-        ]);
-
-        $perPage = $validated['per_page'] ?? 10;
-        $sort = $validated['sort'] ?? 'newest';
 
         $query = Review::with('customer:id,name')
             ->where('accommodation_id', $accommodationId)
