@@ -173,7 +173,7 @@ class PaymentService
      */
     public function checkPaymentStatus(Reservation $reservation): array
     {
-        $payments = $reservation->payments;
+        $payments = $reservation->payments()->limit(500)->get();
         $totalPaid = $payments->where('status', 'completed')->sum('amount');
         $totalRefunded = $payments->where('status', 'refunded')->sum('refund_amount');
         $pendingAmount = $reservation->total_amount - $totalPaid + $totalRefunded;
