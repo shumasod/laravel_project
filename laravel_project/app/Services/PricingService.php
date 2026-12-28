@@ -72,6 +72,8 @@ class PricingService
             $appliedDiscounts[] = $lastMinuteDiscount;
         }
 
+        $totalAmount = max(0, $totalAmount);
+
         return [
             'total_amount' => round($totalAmount, 2),
             'base_amount' => array_sum(array_column($breakdown, 'base_price')),
