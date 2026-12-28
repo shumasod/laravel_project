@@ -23,8 +23,8 @@ class ReservationController extends Controller
     {
         Gate::authorize('admin');
 
-        $customers = Customer::all();
-        $rooms = Room::where('is_available', true)->with('accommodation')->get();
+        $customers = Customer::limit(500)->orderBy('name')->get();
+        $rooms = Room::where('is_available', true)->with('accommodation')->limit(200)->get();
         return view('reservations.create', compact('customers', 'rooms'));
     }
 
