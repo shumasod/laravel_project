@@ -20,6 +20,11 @@ class Amenity extends Model
         'display_order',
     ];
 
+    protected $hidden = [
+        'display_order',
+        'category_id',
+    ];
+
     protected $casts = [
         'is_highlight' => 'boolean',
     ];
