@@ -46,13 +46,18 @@ class ReportController extends Controller
 
         $request->validate([
             'accommodation_id' => 'nullable|integer|exists:accommodations,id',
-            'start_date'       => 'nullable|date',
-            'end_date'         => 'nullable|date|after_or_equal:start_date',
+            'start_date'       => 'nullable|date|after_or_equal:2000-01-01',
+            'end_date'         => 'nullable|date|after_or_equal:start_date|before_or_equal:start_date,+366 days',
         ]);
 
         $accommodationId = $request->input('accommodation_id');
         $startDate = $request->input('start_date') ? Carbon::parse($request->input('start_date')) : null;
         $endDate = $request->input('end_date') ? Carbon::parse($request->input('end_date')) : null;
+
+        // 最大366日のスパンに制限
+        if ($startDate && $endDate && $startDate->diffInDays($endDate) > 366) {
+            $endDate = $startDate->copy()->addDays(366);
+        }
 
         $stats = $this->reportService->getReservationStats($accommodationId, $startDate, $endDate);
 
