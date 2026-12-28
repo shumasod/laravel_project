@@ -74,7 +74,7 @@ class CheckInOutService
 
         // レイトチェックアウトの判定と追加料金
         if ($isLate) {
-            $hoursLate = $actualTime->diffInHours($scheduledTime);
+            $hoursLate = min((int) $actualTime->diffInHours($scheduledTime), 24);
             $extraCharge = $this->calculateLateCheckOutCharge(
                 $reservation,
                 $hoursLate
