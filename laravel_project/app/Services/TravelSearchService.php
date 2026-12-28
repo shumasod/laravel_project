@@ -438,8 +438,8 @@ class TravelSearchService
      */
     public function searchPlans(int $accommodationId, array $params): array
     {
-        $checkIn = Carbon::parse($params['check_in']);
-        $checkOut = Carbon::parse($params['check_out']);
+        $checkIn = Carbon::createFromFormat('Y-m-d', $params['check_in']);
+        $checkOut = Carbon::createFromFormat('Y-m-d', $params['check_out']);
         $nights = $checkIn->diffInDays($checkOut);
         $guests = $params['guests'] ?? 2;
         $rooms = $params['rooms'] ?? 1;
