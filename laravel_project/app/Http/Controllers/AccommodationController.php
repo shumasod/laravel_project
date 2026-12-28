@@ -46,8 +46,8 @@ class AccommodationController extends Controller
             'highlight_features.*'     => 'nullable|string|max:200',
             'parking_info'             => 'nullable|array',
             'access_info'              => 'nullable|array',
-            'min_price'                => 'nullable|integer|min:0',
-            'max_price'                => 'nullable|integer|min:0|gte:min_price',
+            'min_price'                => 'nullable|integer|min:0|max:9999999',
+            'max_price'                => 'nullable|integer|min:0|max:9999999|gte:min_price',
             'cancellation_policy_id'   => 'nullable|integer|exists:cancellation_policies,id',
         ];
     }
