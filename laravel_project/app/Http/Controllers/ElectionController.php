@@ -176,6 +176,7 @@ class ElectionController extends Controller
         $predictions = SeatPrediction::with('party')
             ->where('election_id', $election->id)
             ->orderBy('predicted_at', 'desc')
+            ->limit(300)
             ->get()
             ->groupBy('party.name')
             ->map(function ($predictions) {
