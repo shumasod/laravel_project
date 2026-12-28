@@ -120,7 +120,7 @@ class PaymentController extends Controller
 
         $validated = $request->validate([
             'amount' => 'nullable|numeric|min:0|max:' . $payment->amount,
-            'reason' => 'nullable|string',
+            'reason' => 'nullable|string|max:1000',
         ]);
 
         try {
