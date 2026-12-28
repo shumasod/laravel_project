@@ -49,7 +49,7 @@ class RoomController extends Controller
     {
         Gate::authorize('admin');
 
-        $room->load('accommodation', 'reservations');
+        $room->load(['accommodation', 'reservations' => fn($q) => $q->latest()->limit(50)]);
         return view('rooms.show', compact('room'));
     }
 
