@@ -204,7 +204,7 @@ class ReportService
 
         // リピーター率
         $totalCustomers = $query->distinct('customer_id')->count('customer_id');
-        $repeatCustomers = $query
+        $repeatCustomers = (clone $query)
             ->select('customer_id', DB::raw('COUNT(*) as visit_count'))
             ->groupBy('customer_id')
             ->having('visit_count', '>', 1)
