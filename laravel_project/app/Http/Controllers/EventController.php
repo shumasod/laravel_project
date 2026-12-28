@@ -40,9 +40,9 @@ class EventController extends Controller
     {
         $validated = $request->validate([
             'region' => 'required|string|max:100',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'category' => 'nullable|string',
+            'start_date' => 'nullable|date|before:' . now()->addYears(2)->toDateString(),
+            'end_date' => 'nullable|date|after_or_equal:start_date|before:' . now()->addYears(2)->toDateString(),
+            'category' => 'nullable|string|max:100',
         ]);
 
         $region = $validated['region'];
