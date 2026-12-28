@@ -17,6 +17,10 @@ class AmenityCategory extends Model
         'display_order',
     ];
 
+    protected $hidden = [
+        'display_order',
+    ];
+
     /**
      * このカテゴリのアメニティ
      */
