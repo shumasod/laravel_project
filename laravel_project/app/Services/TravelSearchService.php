@@ -454,6 +454,7 @@ class TravelSearchService
                   ->where('is_closed', false);
             }, '=', $nights)
             ->orderBy('base_price')
+            ->limit(100)
             ->get();
 
         return $plans->map(function ($plan) use ($checkIn, $checkOut, $nights, $guests, $rooms) {
