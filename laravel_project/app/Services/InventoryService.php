@@ -179,6 +179,7 @@ class InventoryService
             ->where('room_type', $roomType)
             ->whereBetween('date', [$startDate->format('Y-m-d'), $endDate->format('Y-m-d')])
             ->orderBy('date')
+            ->limit(730)
             ->get()
             ->map(function ($inventory) {
                 return [
