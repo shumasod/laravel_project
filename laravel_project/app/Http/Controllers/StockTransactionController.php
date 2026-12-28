@@ -115,7 +115,7 @@ class StockTransactionController extends Controller
             $query->whereDate('created_at', '<=', $request->input('date_to'));
         }
 
-        $transactions = $query->latest()->get();
+        $transactions = $query->latest()->limit(10000)->get();
 
         $headers = [
             'Content-Type'        => 'text/csv; charset=UTF-8',
