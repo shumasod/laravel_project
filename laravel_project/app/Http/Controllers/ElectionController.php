@@ -299,6 +299,11 @@ class ElectionController extends Controller
         $startDate = Carbon::parse($request->input('start_date', '2010-01-01'));
         $endDate = Carbon::parse($request->input('end_date', now()));
 
+        // 最大10年のスパンに制限
+        if ($startDate->diffInDays($endDate) > 3650) {
+            $startDate = $endDate->copy()->subYears(10);
+        }
+
         $trends = $this->analysisService->analyzePollTrends($party->id, $startDate, $endDate);
 
         return response()->json([
