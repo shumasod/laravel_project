@@ -246,6 +246,7 @@ class ProductController extends Controller
     {
         $products = Product::belowReorderPoint()
             ->orderBy('stock_quantity', 'asc')
+            ->limit(500)
             ->get()
             ->map(function ($p) {
                 $p->order_quantity = max(0, $p->reorder_point * 2 - $p->stock_quantity);
