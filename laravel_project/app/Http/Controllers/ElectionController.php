@@ -33,8 +33,12 @@ class ElectionController extends Controller
             'to_year'   => 'nullable|integer|min:1900|max:2100|gte:from_year',
         ]);
 
+        // 年の範囲を最大50年に制限
         $fromYear = (int) $request->input('from_year', 2010);
         $toYear   = (int) $request->input('to_year', 2026);
+        if (($toYear - $fromYear) > 50) {
+            $fromYear = $toYear - 50;
+        }
 
         // 衆議院選挙一覧
         $hrElections = Election::houseOfRepresentatives()
