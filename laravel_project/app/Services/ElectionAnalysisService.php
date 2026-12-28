@@ -645,10 +645,12 @@ class ElectionAnalysisService
     {
         $predictions = SeatPrediction::with('party')
             ->where('election_id', $electionId)
+            ->limit(1000)
             ->get();
 
         $actualResults = ElectionResult::with('party')
             ->where('election_id', $electionId)
+            ->limit(2000)
             ->get()
             ->groupBy('party_id')
             ->map(function ($results) {
