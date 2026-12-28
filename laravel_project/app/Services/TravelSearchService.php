@@ -159,8 +159,15 @@ class TravelSearchService
      */
     private function applyAvailabilityFilter($query, array $params): void
     {
-        $checkIn = Carbon::parse($params['check_in']);
-        $checkOut = Carbon::parse($params['check_out']);
+        try {
+            $checkIn = Carbon::createFromFormat('Y-m-d', $params['check_in']);
+            $checkOut = Carbon::createFromFormat('Y-m-d', $params['check_out']);
+            if (!$checkIn || !$checkOut) {
+                return;
+            }
+        } catch (\Exception $e) {
+            return;
+        }
         $nights = $checkIn->diffInDays($checkOut);
         $guests = $params['guests'] ?? 2;
         $rooms = $params['rooms'] ?? 1;
