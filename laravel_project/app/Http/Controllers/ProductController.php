@@ -199,11 +199,13 @@ class ProductController extends Controller
 
     public function importForm()
     {
+        Gate::authorize('admin');
         return view('products.import');
     }
 
     public function importCsv(Request $request)
     {
+        Gate::authorize('admin');
         $request->validate([
             'csv_file' => ['required', 'file', 'mimes:csv,txt', 'max:2048'],
         ]);
