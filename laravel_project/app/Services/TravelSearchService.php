@@ -42,6 +42,8 @@ class TravelSearchService
     public function search(array $params, ?int $customerId = null, ?string $sessionId = null): array
     {
         $params = array_merge($this->defaultParams, $params);
+        // per_page を最大100に制限してページネーション経由のDoSを防止
+        $params['per_page'] = min((int) $params['per_page'], 100);
 
         // 検索クエリを構築
         $query = Accommodation::query()
