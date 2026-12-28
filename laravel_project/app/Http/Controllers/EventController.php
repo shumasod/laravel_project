@@ -40,9 +40,9 @@ class EventController extends Controller
     {
         $validated = $request->validate([
             'region' => 'required|string|max:100',
-            'start_date' => 'nullable|date|before:' . now()->addYears(2)->toDateString(),
-            'end_date' => 'nullable|date|after_or_equal:start_date|before:' . now()->addYears(2)->toDateString(),
-            'category' => 'nullable|string|max:100',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'category' => 'nullable|string',
         ]);
 
         $region = $validated['region'];
@@ -133,28 +133,25 @@ class EventController extends Controller
     public function addFavorite(Request $request)
     {
         $request->validate([
-        $validated = $request->validate([
-            'event_id' => 'required|string|max:100',
+            'event_id'            => 'required|string|max:100|alpha_dash',
+            'event_data'          => 'required|array',
+            'event_data.id'       => 'required|string|max:100',
+            'event_data.name'     => 'required|string|max:500',
+            'event_data.category' => 'nullable|string|max:100',
         ]);
-
-        $eventId = $validated['event_id'];
-
-        // サーバー側でイベントデータを取得し、クライアント供給データは使用しない
-        $event = $this->eventService->findById($eventId);
-        if (!$event) {
-            return response()->json(['success' => false, 'message' => 'イベントが見つかりません'], 404);
-        }
 
         $userId = auth()->id() ?? session()->getId();
         $favorites = Cache::get("event_favorites_{$userId}", []);
 
-        if (count($favorites) >= 100) {
-            return response()->json(['success' => false, 'message' => 'お気に入りの上限(100件)に達しています'], 422);
-        }
+        $safeEventData = [
+            'id'       => $request->input('event_data.id'),
+            'name'     => $request->input('event_data.name'),
+            'category' => $request->input('event_data.category'),
+        ];
 
-        $favorites[$eventId] = $event;
+        $favorites[$request->event_id] = $safeEventData;
 
-        Cache::put("event_favorites_{$userId}", $favorites, 86400 * 30);
+        Cache::put("event_favorites_{$userId}", $favorites, 86400 * 30); // 30日間保存
 
         return response()->json(['success' => true, 'message' => 'お気に入りに追加しました']);
     }
@@ -191,13 +188,8 @@ class EventController extends Controller
      */
     public function calendar(Request $request)
     {
-        $validated = $request->validate([
-            'region' => 'nullable|string|max:100',
-            'month'  => 'nullable|date_format:Y-m',
-        ]);
-
-        $region = $validated['region'] ?? '東京';
-        $month = $validated['month'] ?? date('Y-m');
+        $region = $request->get('region', '東京');
+        $month = $request->get('month', date('Y-m'));
 
         $startDate = $month . '-01';
         $endDate = date('Y-m-t', strtotime($startDate));
