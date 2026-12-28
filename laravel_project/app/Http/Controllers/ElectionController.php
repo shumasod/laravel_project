@@ -293,11 +293,15 @@ class ElectionController extends Controller
     {
         $request->validate([
             'start_date' => 'nullable|date|after_or_equal:1900-01-01',
-            'end_date'   => 'nullable|date|after_or_equal:start_date',
+            'end_date'   => 'nullable|date|after_or_equal:start_date|before:' . now()->addYears(1)->toDateString(),
         ]);
 
         $startDate = Carbon::parse($request->input('start_date', '2010-01-01'));
         $endDate = Carbon::parse($request->input('end_date', now()));
+
+        if ($startDate->diffInDays($endDate) > 3650) {
+            return response()->json(['status' => 'error', 'message' => 'トレンド分析の期間は最大10年間です。'], 422);
+        }
 
         $trends = $this->analysisService->analyzePollTrends($party->id, $startDate, $endDate);
 
