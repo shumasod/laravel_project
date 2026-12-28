@@ -29,6 +29,11 @@ class ElectionDistrict extends Model
         'is_active',
     ];
 
+    protected $hidden = [
+        'municipalities',
+        'registered_voters',
+    ];
+
     protected $casts = [
         'seats' => 'integer',
         'registered_voters' => 'integer',
