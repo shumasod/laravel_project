@@ -160,11 +160,14 @@ class ProductController extends Controller
     }
 
     public function qrcodeSvgDownload(Product $product)
+        Gate::authorize("admin");
+
+        $safeSku = preg_replace('/[^a-zA-Z0-9_\-]/', '_', $product->sku);
     {
         $svg = QrCode::format('svg')->size(300)->errorCorrection('M')->generate(route('products.show', $product));
         return response($svg, 200)
             ->header('Content-Type', 'image/svg+xml')
-            ->header('Content-Disposition', 'attachment; filename="qrcode_' . $product->sku . '.svg"');
+            ->header('Content-Disposition', 'attachment; filename="qrcode_' . $safeSku . '.svg"');
     }
 
     public function label(Product $product)
