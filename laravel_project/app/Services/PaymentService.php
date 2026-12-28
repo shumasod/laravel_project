@@ -104,10 +104,16 @@ class PaymentService
             throw new Exception('この決済は返金できません。');
         }
 
-        $refundAmount = $amount ?? $payment->amount;
+        $alreadyRefunded = $payment->refund_amount ?? 0;
+        $refundableAmount = $payment->amount - $alreadyRefunded;
+        $refundAmount = $amount ?? $refundableAmount;
 
-        if ($refundAmount > $payment->amount) {
-            throw new Exception('返金額が決済額を超えています。');
+        if ($refundAmount <= 0) {
+            throw new Exception('返金済みのため、これ以上返金できません。');
+        }
+
+        if ($refundAmount > $refundableAmount) {
+            throw new Exception("返金額が返金可能額（{$refundableAmount}円）を超えています。");
         }
 
         return DB::transaction(function () use ($payment, $refundAmount, $reason) {
