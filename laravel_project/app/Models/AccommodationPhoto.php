@@ -20,6 +20,11 @@ class AccommodationPhoto extends Model
         'display_order',
     ];
 
+    protected $hidden = [
+        'display_order',
+        'accommodation_id',
+    ];
+
     protected $casts = [
         'is_main' => 'boolean',
     ];
