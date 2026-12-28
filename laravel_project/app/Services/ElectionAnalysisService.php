@@ -144,6 +144,8 @@ class ElectionAnalysisService
             })
             ->where('survey_end_date', '>=', $cutoffDate)
             ->where('survey_end_date', '<=', $electionDate)
+            ->orderBy('survey_end_date', 'desc')
+            ->limit(1000)
             ->get();
 
         $weightedData = [];
