@@ -65,7 +65,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'sku'            => ['required', 'string', 'max:100', 'unique:products'],
             'name'           => ['required', 'string', 'max:255'],
-            'description'    => ['nullable', 'string'],
+            'description'    => ['nullable', 'string', 'max:5000'],
             'stock_quantity' => ['required', 'integer', 'min:0', 'max:9999999'],
             'reorder_point'  => ['required', 'integer', 'min:0', 'max:9999999'],
         ]);
