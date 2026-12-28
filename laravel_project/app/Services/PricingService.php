@@ -73,7 +73,7 @@ class PricingService
         }
 
         return [
-            'total_amount' => round($totalAmount, 2),
+            'total_amount' => round(max(0, $totalAmount), 2),
             'base_amount' => array_sum(array_column($breakdown, 'base_price')),
             'nights' => $nights,
             'breakdown' => $breakdown,
