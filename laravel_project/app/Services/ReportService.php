@@ -215,10 +215,11 @@ class ReportService
             ? round(($repeatCustomers / $totalCustomers) * 100, 2)
             : 0;
 
-        // 平均宿泊日数
-        $averageStayDuration = round($query->get()->avg(function ($reservation) {
-            return $reservation->getNumberOfNights();
-        }) ?? 0, 2);
+        // 平均宿泊日数 (SQL集計でメモリ消費を回避)
+        $averageStayDuration = round(
+            $query->selectRaw('AVG(DATEDIFF(check_out_date, check_in_date)) as avg_nights')->value('avg_nights') ?? 0,
+            2
+        );
 
         // 平均ゲスト数
         $averageGuestCount = round($query->avg('number_of_guests') ?? 0, 2);
