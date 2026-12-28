@@ -287,6 +287,7 @@ class ProductController extends Controller
 
     public function apiSearch(Request $request)
     {
+        Gate::authorize('admin');
         $query = Product::query();
 
         if ($request->filled('q')) {
