@@ -76,12 +76,15 @@ class StockService
             throw new InvalidArgumentException('出庫数量は正の数である必要があります');
         }
 
-        // WHY: 在庫がマイナスになることを防ぐ（ビジネスルール）
-        if ($product->stock_quantity < $quantity) {
-            throw new InvalidArgumentException('在庫が不足しています。現在の在庫数を確認してください。');
-        }
-
         return DB::transaction(function () use ($product, $quantity, $reason, $createdBy) {
+            // WHY: lockForUpdate でトランザクション内で排他ロックを取得してから
+            // 在庫チェックすることでTOCTOU競合状態を防ぐ
+            $lockedProduct = Product::lockForUpdate()->findOrFail($product->id);
+
+            if ($lockedProduct->stock_quantity < $quantity) {
+                throw new InvalidArgumentException('在庫が不足しています。現在の在庫数を確認してください。');
+            }
+
             // 1. 在庫取引を記録（マイナス数量で記録）
             $transaction = StockTransaction::create([
                 'product_id' => $product->id,
@@ -91,8 +94,8 @@ class StockService
                 'created_by' => $createdBy,
             ]);
 
-            // 2. 商品の在庫数を減算
-            $product->decrement('stock_quantity', $quantity);
+            // 2. 商品の在庫数を減算（ロック取得済みの $lockedProduct を使用）
+            $lockedProduct->decrement('stock_quantity', $quantity);
 
             // 3. 監査ログ
             Log::info('Stock OUT', [
