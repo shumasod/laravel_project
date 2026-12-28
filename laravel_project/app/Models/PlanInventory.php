@@ -19,6 +19,11 @@ class PlanInventory extends Model
         'is_closed',
     ];
 
+    protected $hidden = [
+        'total_inventory',
+        'available_inventory',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'is_closed' => 'boolean',
