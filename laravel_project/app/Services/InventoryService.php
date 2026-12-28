@@ -20,6 +20,12 @@ class InventoryService
         Carbon $endDate,
         int $totalRooms
     ): void {
+        // 最大2年分（730日）に制限してループによるDoSを防止
+        $maxEndDate = $startDate->copy()->addDays(730);
+        if ($endDate->gt($maxEndDate)) {
+            $endDate = $maxEndDate;
+        }
+
         $period = CarbonPeriod::create($startDate, $endDate);
 
         foreach ($period as $date) {
