@@ -14,10 +14,15 @@ class PaymentService
      */
     public function createPayment(array $data): Payment
     {
-        return DB::transaction(function () use ($data) {
+        $amount = (float) ($data['amount'] ?? 0);
+        if ($amount <= 0) {
+            throw new \InvalidArgumentException("決済金額は0より大きい値を指定してください。");
+        }
+
+        return DB::transaction(function () use ($data, $amount) {
             $payment = Payment::create([
                 'reservation_id' => $data['reservation_id'],
-                'amount' => $data['amount'],
+                'amount' => $amount,
                 'payment_method' => $data['payment_method'],
                 'payment_gateway' => $data['payment_gateway'] ?? null,
                 'payment_details' => $data['payment_details'] ?? null,
