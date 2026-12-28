@@ -386,7 +386,7 @@ class TravelController extends Controller
             $query->where('level', $level);
         }
 
-        $areas = $query->orderBy('display_order')->get(['id', 'name', 'level', 'accommodation_count']);
+        $areas = $query->orderBy('display_order')->limit(300)->get(['id', 'name', 'level', 'accommodation_count']);
 
         return response()->json(['data' => $areas]);
     }
