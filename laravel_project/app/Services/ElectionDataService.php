@@ -253,7 +253,7 @@ class ElectionDataService
             $query->where('type', $type);
         }
 
-        return $query->get()->toArray();
+        return $query->limit(500)->get()->toArray();
     }
 
     /**
