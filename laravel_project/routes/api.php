@@ -74,7 +74,7 @@ Route::middleware(['auth:sanctum', 'can:admin', 'throttle:30,1'])->prefix('custo
 
     // 顧客詳細取得
     Route::get('/{id}', function ($id) {
-        $customer = Customer::with('reservations')->find($id);
+        $customer = Customer::with(['reservations' => fn($q) => $q->latest()->take(100)])->find($id);
 
         if (!$customer) {
             return response()->json([
