@@ -293,17 +293,20 @@ class ElectionAnalysisService
             }
         }
 
+        // 第一党には追加ボーナスを付与
+        $topPartyBoost = $isTopParty ? 1.1 : 1.0;
+
         if ($supportShare > 0.3) {
             // 30%以上の支持率なら議席獲得率が上昇
-            return min(0.7, $supportShare * 1.5);
+            return min(0.7, $supportShare * 1.5 * $topPartyBoost);
         } elseif ($supportShare > 0.2) {
-            return $supportShare * 1.2;
+            return $supportShare * 1.2 * $topPartyBoost;
         } elseif ($supportShare < 0.1) {
             // 10%未満は大幅に減少
             return $supportShare * 0.5;
         }
 
-        return $supportShare;
+        return $supportShare * $topPartyBoost;
     }
 
     /**
