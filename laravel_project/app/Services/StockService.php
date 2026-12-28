@@ -124,7 +124,10 @@ class StockService
         }
 
         return DB::transaction(function () use ($product, $actualQuantity, $reason, $createdBy) {
-            $currentStock = $product->stock_quantity;
+            // WHY: lockForUpdate で現在の在庫数をアトミックに読み取ることで
+            // 並行する棚卸調整による競合状態（TOCTOU）を防ぐ
+            $lockedProduct = Product::lockForUpdate()->findOrFail($product->id);
+            $currentStock = $lockedProduct->stock_quantity;
             $difference = $actualQuantity - $currentStock;
 
             // 1. 在庫取引を記録（差分を記録）
@@ -137,8 +140,8 @@ class StockService
             ]);
 
             // 2. 商品の在庫数を実地棚卸の値に更新
-            $product->stock_quantity = $actualQuantity;
-            $product->save();
+            $lockedProduct->stock_quantity = $actualQuantity;
+            $lockedProduct->save();
 
             // 3. 監査ログ（棚卸差異は重要なので別途記録）
             Log::warning('Stock ADJUST', [
