@@ -20,6 +20,12 @@ class MemberRank extends Model
         'display_order',
     ];
 
+    protected $hidden = [
+        'point_rate',
+        'min_spending',
+        'display_order',
+    ];
+
     protected $casts = [
         'point_rate' => 'decimal:2',
         'benefits' => 'array',
