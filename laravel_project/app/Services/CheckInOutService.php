@@ -38,19 +38,23 @@ class CheckInOutService
             );
         }
 
-        // チェックイン実行
-        $success = $reservation->checkIn($userId);
+        // チェックイン実行（追加料金がある場合はトランザクションで原子的に処理）
+        $success = \DB::transaction(function () use ($reservation, $userId, $extraCharge, $hoursEarly) {
+            $result = $reservation->checkIn($userId);
 
-        if ($success && $extraCharge > 0) {
-            $reservation->total_amount += $extraCharge;
-            $currentBreakdown = $reservation->price_breakdown ?? [];
-            $currentBreakdown['early_check_in'] = [
-                'hours_early' => $hoursEarly ?? 0,
-                'charge' => $extraCharge,
-            ];
-            $reservation->price_breakdown = $currentBreakdown;
-            $reservation->save();
-        }
+            if ($result && $extraCharge > 0) {
+                $reservation->total_amount += $extraCharge;
+                $currentBreakdown = $reservation->price_breakdown ?? [];
+                $currentBreakdown['early_check_in'] = [
+                    'hours_early' => $hoursEarly ?? 0,
+                    'charge' => $extraCharge,
+                ];
+                $reservation->price_breakdown = $currentBreakdown;
+                $reservation->save();
+            }
+
+            return $result;
+        });
 
         return [
             'success' => $success,
