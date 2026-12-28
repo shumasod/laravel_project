@@ -78,7 +78,7 @@ class ReservationController extends Controller
         $validated = $request->validate([
             'customer_id'    => 'required|exists:customers,id',
             'room_id'        => 'required|exists:rooms,id',
-            'check_in_date'  => 'required|date',
+            'check_in_date'  => 'required|date|before:' . now()->addYears(2)->toDateString(),
             'check_out_date' => 'required|date|after:check_in_date',
             // モデル定数に合わせた正しいステータス値 (total_amountは再計算)
             'status'         => 'required|in:provisional,confirmed,checked_in,checked_out,cancelled,no_show',
