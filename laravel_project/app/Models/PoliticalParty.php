@@ -21,6 +21,11 @@ class PoliticalParty extends Model
         'is_active',
     ];
 
+    protected $hidden = [
+        'dissolved_date',
+        'english_name',
+    ];
+
     protected $casts = [
         'founded_date' => 'date',
         'dissolved_date' => 'date',
