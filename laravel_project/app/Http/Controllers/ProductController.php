@@ -156,7 +156,7 @@ class ProductController extends Controller
 
         return response($png, 200)
             ->header('Content-Type', 'image/png')
-            ->header('Content-Disposition', 'attachment; filename="qrcode_' . $product->sku . '.png"');
+            ->header('Content-Disposition', 'attachment; filename="qrcode_' . $safeSku . '.png"');
     }
 
     public function qrcodeSvgDownload(Product $product)
