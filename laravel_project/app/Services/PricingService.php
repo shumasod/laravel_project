@@ -21,6 +21,9 @@ class PricingService
     ): array {
         $bookingDate = $bookingDate ?? now();
         $nights = $checkIn->diffInDays($checkOut);
+        if ($nights < 1 || $nights > 365) {
+            throw new \InvalidArgumentException("宿泊数は1〜365泊の範囲で指定してください。");
+        }
         $period = CarbonPeriod::create($checkIn, $checkOut->subDay());
 
         $breakdown = [];
