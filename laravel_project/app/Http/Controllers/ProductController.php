@@ -310,6 +310,7 @@ class ProductController extends Controller
 
     public function apiLowStock()
     {
+        Gate::authorize('admin');
         $products = Product::belowReorderPoint()
             ->orderBy('stock_quantity', 'asc')
             ->get(['id', 'sku', 'name', 'stock_quantity', 'reorder_point']);
